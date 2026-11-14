@@ -11,7 +11,6 @@ interface CertificateGallery3DProps {
   activeCertId?: string | null;
   onRoomChange?: (certId: string | null) => void;
 }
-
 interface DoorObjectRef {
   id: string;
   doorIndex: number;
