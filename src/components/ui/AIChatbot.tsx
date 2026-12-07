@@ -209,7 +209,7 @@ export const AIChatbot: React.FC<AIChatbotProps> = ({ onNavigate }) => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
             transition={{ type: 'spring', damping: 22, stiffness: 280 }}
-            className="fixed bottom-6 right-5 sm:right-7 z-40 select-none flex flex-col items-end"
+            className="fixed bottom-32 sm:bottom-6 right-4 sm:right-7 z-40 select-none flex flex-col items-end"
           >
 
             {/* Main Interactive Companion Trigger Button */}
@@ -218,9 +218,13 @@ export const AIChatbot: React.FC<AIChatbotProps> = ({ onNavigate }) => {
                 playSfx('click');
                 setIsOpen(true);
               }}
-              title="Chat with Deva, 3D Spatial Guide"
-              className="group relative flex items-center gap-3 bg-[#fffdf9] border-2 border-[#141414] rounded-full p-2 pr-4 sm:pr-5 shadow-[4px_4px_0px_#141414] hover:shadow-[5px_5px_0px_#F26A1F] active:shadow-[1px_1px_0px_#141414] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-200 cursor-pointer overflow-visible"
+              title="Ask Deva"
+              className="group relative flex items-center sm:gap-3 bg-[#fffdf9] border-2 border-[#141414] rounded-full p-1.5 sm:p-2 sm:pr-5 shadow-[4px_4px_0px_#141414] hover:shadow-[5px_5px_0px_#F26A1F] active:shadow-[1px_1px_0px_#141414] hover:-translate-y-0.5 active:translate-y-0.5 transition-all duration-200 cursor-pointer overflow-visible"
             >
+              {/* Mobile-only hover message */}
+              <span className="sm:hidden pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-200 absolute -top-9 right-0 whitespace-nowrap bg-[#fffdf9] text-[#141414] text-xs font-doodle-heading font-black px-2.5 py-1 rounded-xl border-2 border-[#141414] shadow-[2px_2px_0px_#141414]">
+                Ask Deva
+              </span>
               {/* Character Avatar with Online Indicator */}
               <div className="relative shrink-0">
                 <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-[#141414] bg-[#47c7ac]/20 shadow-xs">
@@ -237,8 +241,8 @@ export const AIChatbot: React.FC<AIChatbotProps> = ({ onNavigate }) => {
                 <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-[#fffdf9] shadow-xs animate-pulse" />
               </div>
 
-              {/* Text: DEVA / Spatial Guide */}
-              <div className="text-left flex flex-col justify-center">
+              {/* Text: DEVA / Spatial Guide (Desktop only) */}
+              <div className="text-left hidden sm:flex flex-col justify-center">
                 <div className="flex items-center gap-1.5">
                   <span className="font-doodle-heading text-base sm:text-lg font-black text-[#141414] tracking-wide leading-none group-hover:text-[#F26A1F] transition-colors">
                     Ask Deva

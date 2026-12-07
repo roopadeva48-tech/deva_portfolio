@@ -73,9 +73,6 @@ export const HUDControls: React.FC<HUDControlsProps> = ({
             <div className="text-xs font-bold tracking-wider text-slate-900 group-hover:text-teal-800 transition-colors uppercase">
               devaroopa
             </div>
-            <div className="text-[10px] text-slate-600 font-mono">
-              Lead 3D Architect · Girl on Globe
-            </div>
           </div>
         </div>
 
