@@ -957,6 +957,12 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
       opacity: 0.92,
     });
 
+const getMobileCloudScale = (width: number, height: number): number => {
+  const isMobileViewport = width < 768 || width / Math.max(1, height) < 0.85;
+  return isMobileViewport ? 0.55 : 1.0;
+};
+
+    const initialCloudScale = getMobileCloudScale(width, height);
     for (let c = 0; c < 12; c++) {
       const singleCloud = new THREE.Group();
       const angle = (c / 12) * Math.PI * 2;
@@ -964,6 +970,7 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
       const cloudY = (Math.sin(c * 1.5) * 0.8) + (c % 2 === 0 ? 0.3 : -0.3);
 
       singleCloud.position.set(Math.cos(angle) * cloudDist, cloudY, Math.sin(angle) * cloudDist);
+      singleCloud.scale.setScalar(initialCloudScale);
 
       for (let p = 0; p < 4; p++) {
         const puff = new THREE.Mesh(
@@ -1139,6 +1146,8 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
       if (!selectedLandmarkRef.current && !cameraAnimRef.current.active) {
         camera.position.copy(getResponsiveCamPos(w, h));
       }
+      const cloudScale = getMobileCloudScale(w, h);
+      cloudsGroup.children.forEach((child) => child.scale.setScalar(cloudScale));
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
