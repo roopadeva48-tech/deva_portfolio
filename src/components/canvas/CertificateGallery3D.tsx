@@ -309,6 +309,22 @@ function createCertificateWallTexture(cert: CertificateItem): THREE.CanvasTextur
   return new THREE.CanvasTexture(canvas);
 }
 
+// Responsive hallway camera helpers so mobile portrait shows all foreground doors like desktop
+const getHallwayFov = (width: number, height: number): number => {
+  const isMobilePortrait = width < 768 || width / Math.max(1, height) < 0.85;
+  return isMobilePortrait ? 76 : 50;
+};
+
+const getHallwayStartScrollZ = (width: number, height: number): number => {
+  const isMobilePortrait = width < 768 || width / Math.max(1, height) < 0.85;
+  return isMobilePortrait ? 10.5 : 7.2;
+};
+
+const getHallwayMaxScrollZ = (width: number, height: number): number => {
+  const isMobilePortrait = width < 768 || width / Math.max(1, height) < 0.85;
+  return isMobilePortrait ? 11.5 : 8.0;
+};
+
 export const CertificateGallery3D: React.FC<CertificateGallery3DProps> = ({
   isOpen,
   onClose,
@@ -572,8 +588,15 @@ export const CertificateGallery3D: React.FC<CertificateGallery3DProps> = ({
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
 
-    const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
-    camera.position.set(0, 1.7, 7.2);
+    const initialFov = getHallwayFov(width, height);
+    const initialScrollZ = getHallwayStartScrollZ(width, height);
+    if (!activeCertId) {
+      scrollZRef.current = initialScrollZ;
+      targetScrollZRef.current = initialScrollZ;
+    }
+
+    const camera = new THREE.PerspectiveCamera(initialFov, width / height, 0.1, 100);
+    camera.position.set(0, 1.7, initialScrollZ);
     camera.lookAt(0, 1.7, -10);
     cameraRef.current = camera;
     currentCamTarget.current.set(0, 1.7, -10);
@@ -644,7 +667,7 @@ export const CertificateGallery3D: React.FC<CertificateGallery3DProps> = ({
     const hallwayWidth = 4.6;
     const hallwayHeight = 4.2;
 
-    const hallwayStartZ = 10.0;
+    const hallwayStartZ = 14.0;
     const hallwayEndZ = -hallwayLength + 6.0;
     const totalHallwayLen = hallwayStartZ - hallwayEndZ;
     const hallwayMidZ = (hallwayStartZ + hallwayEndZ) / 2;
@@ -1054,7 +1077,8 @@ export const CertificateGallery3D: React.FC<CertificateGallery3DProps> = ({
       if (isDraggingRef.current && galleryModeRef.current === 'hallway') {
         const deltaY = e.clientY - lastMouseYRef.current;
         targetScrollZRef.current += deltaY * 0.015;
-        targetScrollZRef.current = Math.max(-hallwayLength + 10, Math.min(8.0, targetScrollZRef.current));
+        const maxZ = getHallwayMaxScrollZ(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
+        targetScrollZRef.current = Math.max(-hallwayLength + 10, Math.min(maxZ, targetScrollZRef.current));
         lastMouseYRef.current = e.clientY;
       }
 
@@ -1140,7 +1164,8 @@ export const CertificateGallery3D: React.FC<CertificateGallery3DProps> = ({
       e.preventDefault();
       if (galleryModeRef.current === 'hallway') {
         targetScrollZRef.current -= e.deltaY * 0.008;
-        targetScrollZRef.current = Math.max(-hallwayLength + 10, Math.min(8.0, targetScrollZRef.current));
+        const maxZ = getHallwayMaxScrollZ(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
+        targetScrollZRef.current = Math.max(-hallwayLength + 10, Math.min(maxZ, targetScrollZRef.current));
       }
     };
 
@@ -1161,7 +1186,8 @@ export const CertificateGallery3D: React.FC<CertificateGallery3DProps> = ({
       if (e.touches.length === 1 && isDraggingRef.current && galleryModeRef.current === 'hallway') {
         const deltaY = e.touches[0].clientY - lastMouseYRef.current;
         targetScrollZRef.current += deltaY * 0.015;
-        targetScrollZRef.current = Math.max(-hallwayLength + 10, Math.min(8.0, targetScrollZRef.current));
+        const maxZ = getHallwayMaxScrollZ(container.clientWidth || window.innerWidth, container.clientHeight || window.innerHeight);
+        targetScrollZRef.current = Math.max(-hallwayLength + 10, Math.min(maxZ, targetScrollZRef.current));
         lastMouseYRef.current = e.touches[0].clientY;
       }
     };
@@ -1211,6 +1237,7 @@ export const CertificateGallery3D: React.FC<CertificateGallery3DProps> = ({
       if (!container || !renderer || !camera) return;
       const w = container.clientWidth;
       const h = container.clientHeight;
+      camera.fov = getHallwayFov(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
