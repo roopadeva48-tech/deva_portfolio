@@ -21,6 +21,21 @@ const DEFAULT_CAM_POS = new THREE.Vector3(0, 0.35, 14.8);
 const DEFAULT_TARGET = new THREE.Vector3(0, 0, 0);
 const DEFAULT_FOV = 36;
 
+// Compute responsive overview camera position so the globe + orbit ring fit cleanly on portrait/mobile screens
+const getResponsiveCamPos = (width: number, height: number): THREE.Vector3 => {
+  const aspect = width / Math.max(1, height);
+  if (aspect >= 0.85) {
+    return DEFAULT_CAM_POS.clone();
+  }
+  const halfFovRad = THREE.MathUtils.degToRad(DEFAULT_FOV / 2);
+  const targetHalfWidth = 4.05;
+  const responsiveZ = Math.min(
+    30,
+    Math.max(DEFAULT_CAM_POS.z, targetHalfWidth / (Math.tan(halfFovRad) * Math.max(0.3, aspect)))
+  );
+  return new THREE.Vector3(DEFAULT_CAM_POS.x, DEFAULT_CAM_POS.y, responsiveZ);
+};
+
 export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
   landmarks,
   selectedLandmark,
@@ -53,6 +68,9 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
 
   const landmarksRef = useRef(landmarks);
   landmarksRef.current = landmarks;
+
+  const selectedLandmarkRef = useRef(selectedLandmark);
+  selectedLandmarkRef.current = selectedLandmark;
 
   const onSelectLandmarkRef = useRef(onSelectLandmark);
   onSelectLandmarkRef.current = onSelectLandmark;
@@ -135,7 +153,10 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
     if (selectedLandmark) {
       animateCameraTo(selectedLandmark.cameraPosition, selectedLandmark.cameraTarget, selectedLandmark.fov + zoomFovOffset, 1.5);
     } else {
-      animateCameraTo([DEFAULT_CAM_POS.x, DEFAULT_CAM_POS.y, DEFAULT_CAM_POS.z], [DEFAULT_TARGET.x, DEFAULT_TARGET.y, DEFAULT_TARGET.z], DEFAULT_FOV + zoomFovOffset, 1.2);
+      const w = containerRef.current?.clientWidth || window.innerWidth;
+      const h = containerRef.current?.clientHeight || window.innerHeight;
+      const defaultPos = getResponsiveCamPos(w, h);
+      animateCameraTo([defaultPos.x, defaultPos.y, defaultPos.z], [DEFAULT_TARGET.x, DEFAULT_TARGET.y, DEFAULT_TARGET.z], DEFAULT_FOV + zoomFovOffset, 1.2);
     }
   }, [selectedLandmark, animateCameraTo, zoomFovOffset]);
 
@@ -163,7 +184,7 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
     const height = container.clientHeight || window.innerHeight;
 
     const camera = new THREE.PerspectiveCamera(DEFAULT_FOV, width / height, 0.1, 100);
-    camera.position.copy(DEFAULT_CAM_POS);
+    camera.position.copy(getResponsiveCamPos(width, height));
     camera.lookAt(DEFAULT_TARGET);
     cameraRef.current = camera;
 
@@ -1115,6 +1136,9 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
       const w = container.clientWidth;
       const h = container.clientHeight;
       camera.aspect = w / h;
+      if (!selectedLandmarkRef.current && !cameraAnimRef.current.active) {
+        camera.position.copy(getResponsiveCamPos(w, h));
+      }
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
