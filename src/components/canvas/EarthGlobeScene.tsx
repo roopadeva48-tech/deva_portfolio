@@ -827,9 +827,6 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
     counterWeight.castShadow = true;
     craneRoot.add(counterWeight);
 
-    interactiveObjectsRef.current.push({ object: mast, landmarkId: 'crane' });
-    interactiveObjectsRef.current.push({ object: jib, landmarkId: 'crane' });
-
     // --- 9. RETRO ROCKET WITH CIRCLING WHITE SMOKE TRAIL ---
     const rocketRoot = new THREE.Group();
     scene.add(rocketRoot);

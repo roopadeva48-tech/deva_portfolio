@@ -280,32 +280,7 @@ export const LandmarkModal: React.FC<LandmarkModalProps> = ({
               </div>
             )}
 
-            {/* 4. Crane: Lab Experiments */}
-            {landmark.id === 'crane' && (
-              <div className="space-y-8 max-w-3xl">
-                <div className="space-y-4">
-                  <h2 className="text-2xl font-bold text-slate-900">
-                    Active Experiments & Creative Code Lab
-                  </h2>
-                  <p className="text-base text-slate-600 leading-relaxed">
-                    The harbor dock and crane represent the ongoing workspace where creative experiments, custom shaders, and experimental interaction patterns are forged.
-                  </p>
-                </div>
-
-                <div className="space-y-4">
-                  <h3 className="text-sm font-mono font-bold tracking-wider text-slate-400 uppercase">
-                    Upcoming Experiments in Progress
-                  </h3>
-                  <ul className="space-y-3 text-base text-slate-700 list-disc list-inside">
-                    <li>Volumetric Raymarched Cloud Shadows on Earth Continents</li>
-                    <li>Audio Reactive Water Ripples on Procedural Oceans</li>
-                    <li>Multiplayer Globe Orbit with Real-time Presence Cursors</li>
-                  </ul>
-                </div>
-              </div>
-            )}
-
-            {/* 5. Hot Air Balloon: Contact */}
+            {/* 4. Hot Air Balloon: Contact */}
             {landmark.id === 'hot_air_balloon' && (
               <div className="space-y-8 max-w-3xl">
                 <div className="space-y-4">

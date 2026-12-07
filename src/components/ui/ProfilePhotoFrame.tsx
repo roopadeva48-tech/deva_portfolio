@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { PushPinDoodle } from './illustrated/Doodles';
+import { PROFILE_IMAGE } from '../../config/profileImage';
 
 interface ProfilePhotoFrameProps {
   photoUrl?: string;
@@ -9,11 +10,12 @@ interface ProfilePhotoFrameProps {
 }
 
 export const ProfilePhotoFrame: React.FC<ProfilePhotoFrameProps> = ({
-  photoUrl = '/assets/profile/deva_photo.jpg',
+  photoUrl = PROFILE_IMAGE.src,
   className = '',
-  name = 'Devaroopa',
+  name = PROFILE_IMAGE.alt,
 }) => {
   const [hasError, setHasError] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     // Clean up any legacy user-uploaded preview from localStorage
@@ -32,6 +34,8 @@ export const ProfilePhotoFrame: React.FC<ProfilePhotoFrameProps> = ({
       initial={{ opacity: 0, scale: 0.92, rotate: -2 }}
       animate={{ opacity: 1, scale: 1, rotate: -1.5 }}
       whileHover={{ scale: 1.025, rotate: 0 }}
+      onHoverStart={() => setIsHovered(true)}
+      onHoverEnd={() => setIsHovered(false)}
       transition={{ type: 'spring', stiffness: 260, damping: 20 }}
       className={`relative inline-block select-none group ${className}`}
     >
@@ -64,7 +68,12 @@ export const ProfilePhotoFrame: React.FC<ProfilePhotoFrameProps> = ({
               src={photoUrl}
               alt={name}
               onError={() => setHasError(true)}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              style={{
+                objectPosition: PROFILE_IMAGE.objectPosition,
+                transformOrigin: PROFILE_IMAGE.objectPosition,
+                transform: `scale(${isHovered ? PROFILE_IMAGE.hoverZoomScale : PROFILE_IMAGE.zoomScale})`,
+              }}
+              className="w-full h-full object-cover transition-transform duration-500"
             />
           ) : (
             /* Fallback Portrait State if photo fails to load */

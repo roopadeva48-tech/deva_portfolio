@@ -106,27 +106,6 @@ const landmarksData: LandmarkInfo[] = [
     }
   },
   {
-    id: 'crane',
-    name: 'Harbor Dock & Crane (Lab Experiments)',
-    category: 'WIP & Prototypes',
-    tagline: 'Harbor dock with boat & crane — testing anti-gravity and experimental shaders.',
-    description: 'The dock and crane keep building new ideas. Here lies the experimental sandbox of cutting-edge creative code and upcoming releases.',
-    cameraPosition: [0.8, -5.2, 4.6],
-    cameraTarget: [-0.3, -2.6, 0],
-    fov: 42,
-    highlightAction: 'Explore Lab Experiments',
-    modalTarget: 'experiments',
-    statsBadge: 'Active Prototypes',
-    details: {
-      title: 'Current Experiments',
-      items: [
-        'Anti-Gravity gesture physics with magnetic cursor pull',
-        'Procedural atmospheric ray-marching shaders',
-        'Generative audio synthesizers triggered by scroll dynamics'
-      ]
-    }
-  },
-  {
     id: 'hot_air_balloon',
     name: 'Aero Expeditions (Contact)',
     category: 'Collaboration',

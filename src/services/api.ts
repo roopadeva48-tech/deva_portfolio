@@ -1,4 +1,5 @@
 import { ProfileData, ProjectItem, Landmark, CertificateItem } from '../types';
+import { PROFILE_IMAGE } from '../config/profileImage';
 
 export const fallbackCertificates: CertificateItem[] = [
   {
@@ -164,27 +165,6 @@ export const fallbackLandmarks: Landmark[] = [
     }
   },
   {
-    id: 'crane',
-    name: 'Harbor Dock & Crane (Lab Experiments)',
-    category: 'WIP & Prototypes',
-    tagline: 'Harbor dock with boat & crane — testing experimental shaders and physics.',
-    description: 'The dock and crane keep building new ideas. Here lies the experimental sandbox of cutting-edge creative code and upcoming releases.',
-    cameraPosition: [0.8, -5.2, 4.6],
-    cameraTarget: [-0.3, -2.6, 0],
-    fov: 42,
-    highlightAction: 'Explore Lab Experiments',
-    modalTarget: 'experiments',
-    statsBadge: 'Active Prototypes',
-    details: {
-      title: 'Current Experiments',
-      items: [
-        'Procedural atmospheric ray-marching shaders',
-        'Generative audio synthesizers triggered by scroll dynamics',
-        'Spatial gesture particle physics engine'
-      ]
-    }
-  },
-  {
     id: 'hot_air_balloon',
     name: 'Aero Expeditions (Contact)',
     category: 'Collaboration',
@@ -228,7 +208,7 @@ export async function fetchProfile(): Promise<ProfileData> {
       ],
       location: 'Bangalore / Open to Global Remote',
       status: 'Open for Select Creative Engagements & Senior Roles',
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+      avatar: PROFILE_IMAGE.src,
       stats: [
         { label: 'Years Experience', value: '5+', description: 'Crafting WebGL & frontend ecosystems' },
         { label: 'Interactive Works', value: '35+', description: '3D spatial scenes & web apps shipped' },

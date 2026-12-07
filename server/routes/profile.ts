@@ -54,7 +54,7 @@ const profileData: ProfileData = {
   ],
   location: 'Bangalore / Open to Global Remote',
   status: 'Open for Select Creative Engagements & Senior Roles',
-  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+  avatar: '/assets/profile/deva_photo.jpg',
   stats: [
     { label: 'Years Experience', value: '5+', description: 'Crafting WebGL & frontend ecosystems' },
     { label: 'Interactive Works', value: '35+', description: '3D spatial scenes & web apps shipped' },

@@ -7,6 +7,7 @@ import {
   JugglingGirlIllustration,
 } from './illustrated/GirlIllustrations';
 import { ProfilePhotoFrame } from './ProfilePhotoFrame';
+import { PROFILE_IMAGE } from '../../config/profileImage';
 import {
   PushPinDoodle,
   ArtisticDevaTitle,
@@ -629,8 +630,8 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
               {/* Character Illustration / Polaroid Frame */}
               <div className="order-1 md:order-2 shrink-0 relative my-2">
                 <ProfilePhotoFrame
-                  photoUrl={profile.avatar || '/assets/profile/deva_photo.jpg'}
-                  name={profile.name || 'Devaroopa'}
+                  photoUrl={profile.avatar || PROFILE_IMAGE.src}
+                  name={profile.name || PROFILE_IMAGE.alt}
                 />
               </div>
             </div>

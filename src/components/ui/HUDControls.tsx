@@ -47,8 +47,6 @@ export const HUDControls: React.FC<HUDControlsProps> = ({
         return '🏡';
       case 'rocket':
         return '🚀';
-      case 'crane':
-        return '🏗️';
       case 'hot_air_balloon':
         return '🎈';
       default:
@@ -162,7 +160,9 @@ export const HUDControls: React.FC<HUDControlsProps> = ({
 
         {/* Landmark Quick Switcher */}
         <div className="flex items-center gap-1.5 p-1.5 bg-slate-950/80 backdrop-blur-md rounded-2xl border border-white/20 shadow-xl max-w-full overflow-x-auto">
-          {landmarks.map((landmark) => {
+          {landmarks
+            .filter((landmark) => landmark.id !== 'crane')
+            .map((landmark) => {
             const isSelected = selectedLandmark?.id === landmark.id;
             return (
               <button

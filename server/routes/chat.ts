@@ -18,8 +18,7 @@ About Devaroopa:
   2. Skyscrapers (Skyline Studios): Featured Projects (Aetheria 3D Physics Engine, Neural Nexus, Quantum Canvas).
   3. Cozy House: 3D Certificate Hallway with interactive exhibition rooms.
   4. Rocket: Performance rigs, 60 FPS optimizations, shader pipelines.
-  5. Harbor Crane & Boat: Creative lab and experimental prototypes.
-  6. Hot Air Balloon: Aero Expeditions & Contact Portal.
+  5. Hot Air Balloon: Aero Expeditions & Contact Portal.
 - Featured Certifications:
   1. Class D Hackathon — CSE Department, K.S.R. College of Engineering (Door #101).
   2. YHACK '26 — National Level 24-Hour Hackathon by IEEE RAS & IEEE KPRIET (Door #102).
