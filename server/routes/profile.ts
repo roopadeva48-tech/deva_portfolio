@@ -46,11 +46,9 @@ const profileData: ProfileData = {
   pronouns: 'she/her',
   title: 'Creative Technologist & 3D Interactive Engineer',
   headline: 'Sculpting immersive 3D digital worlds, tactile interactions & spatial web experiences.',
-  bio: 'Hi, I am devaroopa! I sit at the intersection of creative design and high-performance engineering. I build real-time WebGL experiences, 3D miniature worlds, and fluid motion systems that spark curiosity and delight.',
+  bio: 'Hi, I am devaroopa! I blend creative design with high-performance engineering to build real-time WebGL experiences and 3D miniature worlds.',
   extendedBio: [
-    'My journey began with a sketchbook and a fascination with miniature dioramas and spatial art. Translating that tactile charm into the browser became my obsession.',
-    'Over the past 5+ years, I have architected interactive web apps, 3D visualization platforms, and animatic interfaces using Three.js, Next.js, and Framer Motion.',
-    'Currently exploring spatial interactions, procedural world-building shaders, and micro-delights for the modern web.'
+    'Crafting interactive web apps and spatial interfaces with Three.js, React, and Framer Motion.'
   ],
   location: 'Bangalore / Open to Global Remote',
   status: 'Open for Select Creative Engagements & Senior Roles',
