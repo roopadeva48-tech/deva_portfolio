@@ -5,9 +5,9 @@
 export const PROFILE_IMAGE = {
   src: '/assets/profile/deva_photo.jpg',
   alt: 'Devaroopa',
-  /** Focus point on the subject inside the wide rooftop portrait */
-  objectPosition: '48% 64%',
+  /** Focus point on the subject inside the portrait */
+  objectPosition: '53% 40%',
   /** Zoom scale to frame the portrait closely inside the Polaroid window */
-  zoomScale: 1.8,
-  hoverZoomScale: 1.9,
+  zoomScale: 1.55,
+  hoverZoomScale: 1.65,
 } as const;
