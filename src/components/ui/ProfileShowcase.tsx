@@ -2,9 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ProfileData, ProjectItem, CertificateItem } from '../../types';
 import { sound } from '../../utils/audio';
-import {
-  BeanbagGirlIllustration,
-} from './illustrated/GirlIllustrations';
+import { ProfileGirl3D } from '../canvas/ProfileGirl3D';
 import { ProfilePhotoFrame } from './ProfilePhotoFrame';
 import { PROFILE_IMAGE } from '../../config/profileImage';
 import {
@@ -733,10 +731,10 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              {/* Illustration LEFT */}
+              {/* 3D Girl on Beanbag with Laptop LEFT */}
               <div className="lg:col-span-5 flex flex-col items-center justify-center relative">
                 <div className="relative z-10 w-full max-w-sm flex justify-center">
-                  <BeanbagGirlIllustration />
+                  <ProfileGirl3D variant="beanbag" />
                 </div>
               </div>
 
@@ -929,19 +927,11 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-white/95 p-6 sm:p-10 rounded-3xl border-2 border-slate-900 shadow-[4px_4px_0px_0px_#0284c7]">
-              {/* 3D Character Looking at Tech Stack LEFT */}
+              {/* 3D Girl Rotating & Showing Tech Stack LEFT */}
               <div className="lg:col-span-5 flex justify-center">
-                <motion.div
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                  className="w-full max-w-xs sm:max-w-sm rounded-2xl overflow-hidden"
-                >
-                  <img
-                    src="/assets/profile/girl_techstack_3d.jpg"
-                    alt="Devaroopa exploring tech stack"
-                    className="w-full h-auto object-contain"
-                  />
-                </motion.div>
+                <div className="w-full max-w-sm">
+                  <ProfileGirl3D variant="techstack" />
+                </div>
               </div>
 
               {/* Round Space Badges RIGHT (Cyan Accents, Zero Yellow) */}
