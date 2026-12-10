@@ -4,7 +4,6 @@ import { ProfileData, ProjectItem, CertificateItem } from '../../types';
 import { sound } from '../../utils/audio';
 import {
   BeanbagGirlIllustration,
-  JugglingGirlIllustration,
 } from './illustrated/GirlIllustrations';
 import { ProfilePhotoFrame } from './ProfilePhotoFrame';
 import { PROFILE_IMAGE } from '../../config/profileImage';
@@ -930,11 +929,19 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-white/95 p-6 sm:p-10 rounded-3xl border-2 border-slate-900 shadow-[4px_4px_0px_0px_#0284c7]">
-              {/* Illustrated Juggling Girl LEFT */}
+              {/* 3D Character Looking at Tech Stack LEFT */}
               <div className="lg:col-span-5 flex justify-center">
-                <div className="w-full max-w-xs">
-                  <JugglingGirlIllustration />
-                </div>
+                <motion.div
+                  animate={{ y: [0, -6, 0] }}
+                  transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                  className="w-full max-w-xs sm:max-w-sm rounded-2xl overflow-hidden"
+                >
+                  <img
+                    src="/assets/profile/girl_techstack_3d.jpg"
+                    alt="Devaroopa exploring tech stack"
+                    className="w-full h-auto object-contain"
+                  />
+                </motion.div>
               </div>
 
               {/* Round Space Badges RIGHT (Cyan Accents, Zero Yellow) */}
