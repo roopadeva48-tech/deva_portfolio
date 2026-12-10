@@ -475,12 +475,6 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
               Tools
             </button>
             <button
-              onClick={() => scrollToSection('experience')}
-              className="hover:text-cyan-300 transition-colors cursor-pointer"
-            >
-              Experience
-            </button>
-            <button
               onClick={() => scrollToSection('contact')}
               className="hover:text-cyan-300 transition-colors cursor-pointer"
             >
@@ -558,9 +552,6 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
             </button>
             <button onClick={() => scrollToSection('tools')} className="text-left py-1.5 hover:text-cyan-600">
               🛠 Technical Arsenal
-            </button>
-            <button onClick={() => scrollToSection('experience')} className="text-left py-1.5 hover:text-cyan-600">
-              💼 Career Milestones
             </button>
             <button onClick={() => scrollToSection('contact')} className="text-left py-1.5 hover:text-cyan-600">
               ✉️ Contact Transmission
@@ -691,7 +682,7 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
               {/* Action Buttons */}
               <div className="relative pt-2 flex flex-wrap items-center justify-center gap-4">
                 <button
-                  onClick={() => scrollToSection('experience')}
+                  onClick={() => scrollToSection('skills')}
                   className="px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl text-base font-bold cursor-pointer flex items-center gap-2 border-2 border-slate-900 shadow-[3px_3px_0px_0px_#0284c7] transition-all hover:-translate-y-0.5"
                 >
                   <span>View my work</span>
@@ -982,78 +973,6 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
 
           {/* Orbital Divider */}
           <OrbitalFlybyDivider flip />
-
-          {/* ----------------------------------------------------
-              SECTION 5: EXPERIENCE ("Career Milestones")
-             ---------------------------------------------------- */}
-          <motion.section
-            id="experience"
-            initial={{ opacity: 0, y: 32 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="space-y-8 scroll-mt-24"
-          >
-            <div className="flex flex-col items-start">
-              <span className="font-doodle-label text-xl text-cyan-300 font-bold drop-shadow-sm">
-                Flight Log · Career Milestones
-              </span>
-              <h2 className="font-doodle-heading text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight drop-shadow-md">
-                Where my <span className="text-cyan-400">journey has traveled</span>
-              </h2>
-              <SquiggleUnderline color="#38bdf8" className="mt-1" />
-            </div>
-
-            <div className="space-y-8">
-              {profile.experience.map((exp, eIdx) => (
-                <div
-                  key={eIdx}
-                  className="relative bg-white/95 rounded-3xl p-6 sm:p-8 border-2 border-slate-900 shadow-[4px_4px_0px_0px_#0284c7] space-y-4 pt-9"
-                >
-                  <div className="absolute -top-3.5 left-8">
-                    <PushPinDoodle color={eIdx % 2 === 0 ? '#0284c7' : '#38bdf8'} />
-                  </div>
-
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-32 h-5 bg-sky-100 border border-slate-900 rounded-xs rotate-[-1deg] flex items-center justify-center pointer-events-none">
-                    <span className="font-doodle-label text-[10px] font-bold text-slate-900">
-                      ORBIT MILESTONE #{eIdx + 1}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-dashed border-slate-200 pb-3">
-                    <div>
-                      <h3 className="font-doodle-heading text-2xl font-black text-slate-900">
-                        {exp.role}
-                      </h3>
-                      <p className="font-doodle-label text-lg font-bold text-sky-600">
-                        {exp.company}
-                      </p>
-                    </div>
-                    <span className="font-doodle-body text-sm font-bold text-slate-900 bg-sky-100 px-3.5 py-1 rounded-full border-2 border-slate-900 shadow-[2px_2px_0px_0px_#0284c7] w-fit">
-                      {exp.period}
-                    </span>
-                  </div>
-
-                  <p className="font-doodle-body text-base text-slate-700 leading-relaxed">
-                    {exp.description}
-                  </p>
-
-                  <ul className="space-y-1.5 font-doodle-body text-sm text-slate-700">
-                    {exp.highlights.map((h, hIdx) => (
-                      <li key={hIdx} className="flex items-start gap-2">
-                        <span className="text-cyan-500 font-black">✔</span>
-                        <span>{h}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </motion.section>
-
-          {/* Orbital Divider */}
-          <OrbitalFlybyDivider />
-
 
           {/* ----------------------------------------------------
               SECTION 7: CONTACT
