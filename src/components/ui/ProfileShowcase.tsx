@@ -475,10 +475,10 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
               Tools
             </button>
             <button
-              onClick={() => scrollToSection('contact')}
+              onClick={() => scrollToSection('education')}
               className="hover:text-cyan-300 transition-colors cursor-pointer"
             >
-              Contact
+              Education
             </button>
           </nav>
 
@@ -553,8 +553,8 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
             <button onClick={() => scrollToSection('tools')} className="text-left py-1.5 hover:text-cyan-600">
               🛠 Technical Arsenal
             </button>
-            <button onClick={() => scrollToSection('contact')} className="text-left py-1.5 hover:text-cyan-600">
-              ✉️ Contact Transmission
+            <button onClick={() => scrollToSection('education')} className="text-left py-1.5 hover:text-cyan-600">
+              🎓 Educational Qualification
             </button>
             <button
               onClick={toggleAutoScroll}
@@ -977,53 +977,123 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
           {/* ----------------------------------------------------
               SECTION 7: CONTACT
              ---------------------------------------------------- */}
+          {/* ----------------------------------------------------
+              SECTION 7: EDUCATIONAL QUALIFICATION (Animated Timeline)
+             ---------------------------------------------------- */}
           <motion.section
-            id="contact"
+            id="education"
             initial={{ opacity: 0, y: 32 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-60px' }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
-            className="space-y-8 scroll-mt-24 text-center"
+            className="space-y-8 scroll-mt-24"
           >
-            <div className="flex flex-col items-center">
+            <div className="flex flex-col items-center text-center">
               <span className="font-doodle-label text-xl text-cyan-300 font-bold drop-shadow-sm">
-                Satellite Uplink · Get In Touch
+                Academic Orbit · Learning Path
               </span>
               <h2 className="font-doodle-heading text-4xl sm:text-5xl md:text-6xl font-black text-white tracking-tight drop-shadow-md">
-                Let's <span className="text-cyan-400">build something</span> together!
+                Educational <span className="text-cyan-400">Qualification</span>
               </h2>
               <SquiggleUnderline color="#38bdf8" className="mt-2" />
-              <p className="font-doodle-body text-lg text-sky-100 max-w-xl mx-auto mt-4 drop-shadow-sm">
-                Have an ambitious idea, spatial computing project, or creative challenge? Let's connect and build something extraordinary.
-              </p>
             </div>
 
-            <div className="max-w-md mx-auto">
-              <div className="bg-white/95 p-5 rounded-2xl border-2 border-slate-900 shadow-[3px_3px_0px_0px_#0284c7] space-y-1">
-                <div className="text-2xl">✉️</div>
-                <div className="font-doodle-heading text-lg font-black text-slate-900">Email</div>
-                <div className="font-doodle-body text-sm font-bold text-sky-600 break-all">
-                  roopadeva48@gmail.com
-                </div>
-              </div>
-            </div>
+            <div className="relative max-w-3xl mx-auto pl-6 sm:pl-10 space-y-6">
+              {/* Animated vertical timeline beam */}
+              <motion.div
+                initial={{ scaleY: 0 }}
+                whileInView={{ scaleY: 1 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.9, ease: 'easeOut' }}
+                style={{ originY: 0 }}
+                className="absolute left-2.5 sm:left-4 top-4 bottom-4 w-1 rounded-full bg-gradient-to-b from-cyan-300 via-sky-400 to-cyan-200/40"
+              />
 
-            <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
-              <button
-                onClick={handleEmailClick}
-                className="px-8 py-3.5 bg-cyan-400 hover:bg-cyan-300 text-slate-950 rounded-2xl text-lg font-black cursor-pointer flex items-center gap-2 border-2 border-slate-900 shadow-[3px_3px_0px_0px_#0f172a] transition-all hover:-translate-y-1"
-              >
-                <span>Send a Transmission</span>
-                <span>🛰️</span>
-              </button>
+              {[
+                {
+                  degree: 'B.E. Computer Science and Engineering',
+                  institution: 'KSR College of Engineering, Thiruchengode',
+                  period: '2024 – Present',
+                  score: 'CGPA: 8.55',
+                  icon: '🎓',
+                  badge: 'DEGREE',
+                  pinColor: '#0284c7',
+                },
+                {
+                  degree: 'Higher Secondary Certificate (HSC)',
+                  institution: 'Sri Vidya Mandir Matriculation Higher Secondary School, Gurusamipalayam',
+                  period: '2024',
+                  score: 'Percentage: 83.6%',
+                  icon: '📘',
+                  badge: 'HSC · CLASS XII',
+                  pinColor: '#38bdf8',
+                },
+                {
+                  degree: 'Secondary School Leaving Certificate (SSLC)',
+                  institution: 'Sri Vidya Mandir Matriculation Higher Secondary School, Gurusamipalayam',
+                  period: '2022',
+                  score: 'Percentage: 86.4%',
+                  icon: '🏫',
+                  badge: 'SSLC · CLASS X',
+                  pinColor: '#0284c7',
+                },
+              ].map((edu, idx) => (
+                <motion.div
+                  key={edu.degree}
+                  initial={{ opacity: 0, x: idx % 2 === 0 ? -30 : 30, y: 16 }}
+                  whileInView={{ opacity: 1, x: 0, y: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 220,
+                    damping: 22,
+                    delay: idx * 0.14,
+                  }}
+                  whileHover={{ y: -4, scale: 1.01 }}
+                  className="relative bg-white/95 rounded-3xl p-5 sm:p-7 pt-8 border-2 border-slate-900 shadow-[4px_4px_0px_0px_#0284c7] transition-shadow hover:shadow-[6px_6px_0px_0px_#38bdf8]"
+                >
+                  {/* Timeline Node Dot */}
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    whileInView={{ scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ type: 'spring', stiffness: 320, damping: 18, delay: idx * 0.14 + 0.1 }}
+                    className="absolute -left-[25px] sm:-left-[34px] top-7 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-cyan-400 border-2 border-slate-900 shadow-[2px_2px_0px_0px_#0f172a] flex items-center justify-center text-xs sm:text-sm"
+                  >
+                    <span>{edu.icon}</span>
+                  </motion.div>
 
-              <button
-                onClick={handleCopyEmail}
-                className="px-6 py-3.5 bg-white hover:bg-sky-50 text-slate-900 rounded-2xl text-base font-bold cursor-pointer flex items-center gap-2 border-2 border-slate-900 shadow-[2px_2px_0px_0px_#0284c7] transition-all hover:-translate-y-1"
-              >
-                <span>{copiedEmail ? 'Copied to Clipboard!' : 'Copy Email'}</span>
-                <span>📋</span>
-              </button>
+                  {/* PushPin & Tape Badge */}
+                  <div className="absolute -top-3.5 left-8">
+                    <PushPinDoodle color={edu.pinColor} />
+                  </div>
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 h-5 bg-sky-100 border border-slate-900 rounded-xs rotate-[-1deg] flex items-center justify-center pointer-events-none">
+                    <span className="font-doodle-label text-[10px] font-bold text-slate-900 tracking-wider">
+                      {edu.badge}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <h3 className="font-doodle-heading text-xl sm:text-2xl font-black text-slate-900 leading-snug">
+                        {edu.degree}
+                      </h3>
+                      <p className="font-doodle-body text-sm sm:text-base font-semibold text-sky-700">
+                        {edu.institution}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap sm:flex-col items-start sm:items-end gap-2 shrink-0">
+                      <span className="font-doodle-body text-xs sm:text-sm font-bold text-slate-900 bg-sky-100 px-3 py-1 rounded-full border-2 border-slate-900 shadow-[2px_2px_0px_0px_#0284c7]">
+                        {edu.period}
+                      </span>
+                      <span className="font-doodle-label text-xs sm:text-sm font-black text-emerald-950 bg-emerald-200 px-3 py-1 rounded-full border-2 border-slate-900 shadow-[2px_2px_0px_0px_#0f172a]">
+                        {edu.score}
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
             </div>
           </motion.section>
         </main>
