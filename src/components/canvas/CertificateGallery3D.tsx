@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { motion, AnimatePresence } from 'motion/react';
 import { CertificateItem } from '../../types';
 import { sound } from '../../utils/audio';
-
 interface CertificateGallery3DProps {
   isOpen: boolean;
   onClose: () => void;
