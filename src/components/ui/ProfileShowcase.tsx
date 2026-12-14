@@ -224,6 +224,21 @@ const OrbitalFlybyDivider: React.FC<{ flip?: boolean }> = ({ flip = false }) => 
 // ========================================================
 // MAIN COMPONENT: ProfileShowcase (Cyan Space Theme + Auto-Scroll)
 // ========================================================
+const TECH_TOOLS = [
+  { initial: 'Ts', name: 'TypeScript' },
+  { initial: 'Re', name: 'React' },
+  { initial: 'Sb', name: 'Supabase' },
+  { initial: 'Py', name: 'Python' },
+  { initial: 'Ca', name: 'Canva' },
+  { initial: 'Gl', name: 'WebGL' },
+  { initial: 'Nd', name: 'Node.js' },
+  { initial: 'Tw', name: 'Tailwind' },
+  { initial: 'Fg', name: 'Figma' },
+  { initial: 'Ps', name: 'Photoshop' },
+  { initial: 'Ai', name: 'Google AI Studio' },
+  { initial: 'Git', name: 'GitHub' },
+];
+
 export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
   isOpen,
   onClose,
@@ -232,6 +247,7 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
   onOpenContact,
 }) => {
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [activeTechIndex, setActiveTechIndex] = useState<number | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -866,39 +882,46 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
               {/* 3D Girl Rotating & Showing Tech Stack LEFT */}
               <div className="lg:col-span-5 flex justify-center">
                 <div className="w-full max-w-sm">
-                  <ProfileGirl3D variant="techstack" />
+                  <ProfileGirl3D
+                    variant="techstack"
+                    techTools={TECH_TOOLS}
+                    activeTechIndex={activeTechIndex}
+                    onActiveTechChange={setActiveTechIndex}
+                  />
                 </div>
               </div>
 
               {/* Round Space Badges RIGHT (Cyan Accents, Zero Yellow) */}
               <div className="lg:col-span-7">
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-4 sm:gap-5">
-                  {[
-                    { initial: 'Ts', name: 'TypeScript' },
-                    { initial: 'Re', name: 'React' },
-                    { initial: 'Sb', name: 'Supabase' },
-                    { initial: 'Py', name: 'Python' },
-                    { initial: 'Ca', name: 'Canva' },
-                    { initial: 'Gl', name: 'WebGL' },
-                    { initial: 'Nd', name: 'Node.js' },
-                    { initial: 'Tw', name: 'Tailwind' },
-                    { initial: 'Fg', name: 'Figma' },
-                    { initial: 'Ps', name: 'Photoshop' },
-                    { initial: 'Ai', name: 'Google AI Studio' },
-                    { initial: 'Git', name: 'GitHub' },
-                  ].map((tool, idx) => (
-                    <div
-                      key={idx}
-                      className="flex flex-col items-center text-center space-y-1.5 group cursor-default"
-                    >
-                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-slate-900 text-cyan-400 border-2 border-slate-900 shadow-[3px_3px_0px_0px_#0284c7] group-hover:shadow-[4px_4px_0px_0px_#38bdf8] group-hover:-translate-y-1 transition-all flex items-center justify-center font-doodle-heading text-2xl font-black select-none">
-                        {tool.initial}
+                  {TECH_TOOLS.map((tool, idx) => {
+                    const isHighlighted = activeTechIndex === idx;
+                    return (
+                      <div
+                        key={tool.name}
+                        onMouseEnter={() => setActiveTechIndex(idx)}
+                        onClick={() => setActiveTechIndex(idx)}
+                        className="flex flex-col items-center text-center space-y-1.5 group cursor-pointer"
+                      >
+                        <div
+                          className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-slate-900 transition-all duration-300 flex items-center justify-center font-doodle-heading text-2xl font-black select-none ${
+                            isHighlighted
+                              ? 'bg-cyan-400 text-slate-950 scale-110 -translate-y-1.5 shadow-[4px_4px_0px_0px_#0f172a] ring-4 ring-cyan-300/60'
+                              : 'bg-slate-900 text-cyan-400 shadow-[3px_3px_0px_0px_#0284c7] group-hover:shadow-[4px_4px_0px_0px_#38bdf8] group-hover:-translate-y-1'
+                          }`}
+                        >
+                          {tool.initial}
+                        </div>
+                        <span
+                          className={`font-doodle-body text-sm font-bold transition-colors ${
+                            isHighlighted ? 'text-sky-600 scale-105' : 'text-slate-900 group-hover:text-cyan-600'
+                          }`}
+                        >
+                          {tool.name}
+                        </span>
                       </div>
-                      <span className="font-doodle-body text-sm font-bold text-slate-900 group-hover:text-cyan-600 transition-colors">
-                        {tool.name}
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>

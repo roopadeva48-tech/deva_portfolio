@@ -1,9 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 
+export interface TechToolRef {
+  initial: string;
+  name: string;
+}
+
 interface ProfileGirl3DProps {
   variant: 'beanbag' | 'techstack';
   className?: string;
+  techTools?: TechToolRef[];
+  activeTechIndex?: number | null;
+  onActiveTechChange?: (index: number | null) => void;
 }
 
 const TURNAROUND_FRAMES = [
@@ -17,6 +25,13 @@ const TURNAROUND_FRAMES = [
   '/assets/profile/turnaround/turn_7.png', // 315° Front-Right
 ];
 
+const REACTION_FACES = [
+  { id: 'happy', src: '/assets/profile/expressions/happy.png', verb: 'Check out' },
+  { id: 'thinking', src: '/assets/profile/expressions/thinking.png', verb: 'Building with' },
+  { id: 'winking', src: '/assets/profile/expressions/winking.png', verb: 'Love using' },
+  { id: 'surprised', src: '/assets/profile/expressions/surprised.png', verb: 'Look at' },
+] as const;
+
 const TECHSTACK_GESTURE_POSE = '/assets/profile/girl_techstack_3d.png';
 const BEANBAG_WORK_POSE = '/assets/profile/girl_beanbag_3d.png';
 const BEANBAG_HI_POSE = '/assets/profile/girl_beanbag_hi_3d.png';
@@ -24,19 +39,24 @@ const BEANBAG_HI_POSE = '/assets/profile/girl_beanbag_hi_3d.png';
 /**
  * Animated 3D Pixar-style character component:
  * - "beanbag": Works on her laptop, looks up after 1 second to wave "Hi!" at the screen,
- *   then goes back to working on her laptop (and repeats naturally or on hover/click).
- * - "techstack": Rotates smoothly through the 3D turnaround when scrolled into view
- *   and lands gesturing toward the tech stack, with 360° drag rotation.
+ *   then goes back to working on her laptop.
+ * - "techstack": Spins a full 360° round on scroll, waves "Hi!", and then points/gestures
+ *   through each tech stack item one by one with varied facial reactions (smile, thinking,
+ *   winking, surprised), plus 360° drag rotation.
  */
 export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
   variant,
   className = '',
+  techTools = [],
+  activeTechIndex = null,
+  onActiveTechChange,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [frameIndex, setFrameIndex] = useState<number>(variant === 'techstack' ? 4 : 0);
+  const [frameIndex, setFrameIndex] = useState<number>(0);
   const [showGesturePose, setShowGesturePose] = useState<boolean>(false);
   const [hasDragged, setHasDragged] = useState<boolean>(false);
   const [isWavingHi, setIsWavingHi] = useState<boolean>(false);
+  const [techIntroDone, setTechIntroDone] = useState<boolean>(false);
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
   const dragStateRef = useRef<{ dragging: boolean; startX: number; startFrame: number }>({
     dragging: false,
@@ -44,9 +64,18 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
     startFrame: 0,
   });
 
-  // Preload all 3D poses so transitions are instant and flicker-free
+  const onActiveTechChangeRef = useRef(onActiveTechChange);
+  onActiveTechChangeRef.current = onActiveTechChange;
+
+  // Preload all 3D poses & reaction portraits for flicker-free animation
   useEffect(() => {
-    [BEANBAG_WORK_POSE, BEANBAG_HI_POSE, TECHSTACK_GESTURE_POSE, ...TURNAROUND_FRAMES].forEach((src) => {
+    [
+      BEANBAG_WORK_POSE,
+      BEANBAG_HI_POSE,
+      TECHSTACK_GESTURE_POSE,
+      ...TURNAROUND_FRAMES,
+      ...REACTION_FACES.map((r) => r.src),
+    ].forEach((src) => {
       const img = new Image();
       img.src = src;
     });
@@ -76,7 +105,6 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
         entries.forEach((entry) => {
           if (entry.isIntersecting && !started) {
             started = true;
-            // Wait 1 second while working, then look up & wave Hi, then back to work
             initialTimer = window.setTimeout(() => {
               triggerHiCycle();
               repeatInterval = window.setInterval(triggerHiCycle, 8500);
@@ -96,13 +124,14 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
     };
   }, [variant]);
 
-  // Scroll-triggered 3D rotation when user moves to the Tech Stack section
+  // TechStack: Full 360° spin -> say Hi! -> spotlight each tech stack item one by one
   useEffect(() => {
     if (variant !== 'techstack') return;
     const el = containerRef.current;
     if (!el) return;
 
     const timers: number[] = [];
+    let spotlightInterval: number | null = null;
     let hasPlayed = false;
 
     const observer = new IntersectionObserver(
@@ -110,18 +139,41 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
         entries.forEach((entry) => {
           if (entry.isIntersecting && !hasPlayed) {
             hasPlayed = true;
-            const sequence = [4, 5, 6, 7, 0, 1];
-            sequence.forEach((idx, step) => {
+            // 1. Full 360° spin around (0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 0)
+            const fullSpin = [0, 1, 2, 3, 4, 5, 6, 7, 0];
+            fullSpin.forEach((idx, step) => {
               const t = window.setTimeout(() => {
                 setShowGesturePose(false);
                 setFrameIndex(idx);
-              }, step * 110);
+              }, step * 95);
               timers.push(t);
             });
-            const finalTimer = window.setTimeout(() => {
-              setShowGesturePose(true);
-            }, sequence.length * 110 + 90);
-            timers.push(finalTimer);
+
+            // 2. Wave "Hi!" right after completing the 360° spin
+            const hiStart = fullSpin.length * 95 + 60;
+            timers.push(
+              window.setTimeout(() => {
+                setIsWavingHi(true);
+                setShowGesturePose(true);
+              }, hiStart)
+            );
+
+            // 3. Begin spotlighting each tech stack item one by one ("look here, look there")
+            const tourStart = hiStart + 1300;
+            timers.push(
+              window.setTimeout(() => {
+                setIsWavingHi(false);
+                setTechIntroDone(true);
+                let currentIdx = 0;
+                if (techTools.length > 0) {
+                  onActiveTechChangeRef.current?.(0);
+                  spotlightInterval = window.setInterval(() => {
+                    currentIdx = (currentIdx + 1) % techTools.length;
+                    onActiveTechChangeRef.current?.(currentIdx);
+                  }, 1700);
+                }
+              }, tourStart)
+            );
           }
         });
       },
@@ -132,8 +184,9 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
     return () => {
       observer.disconnect();
       timers.forEach((t) => clearTimeout(t));
+      if (spotlightInterval) clearInterval(spotlightInterval);
     };
-  }, [variant]);
+  }, [variant, techTools.length]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (variant !== 'techstack') return;
@@ -190,7 +243,6 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
         style={{ perspective: 900 }}
         className={`relative w-full h-72 sm:h-80 md:h-96 flex items-center justify-center cursor-pointer select-none ${className}`}
       >
-        {/* Friendly "Hi!" bubble when she looks up from her laptop */}
         <AnimatePresence>
           {isWavingHi && (
             <motion.div
@@ -212,7 +264,6 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
           )}
         </AnimatePresence>
 
-        {/* 3D tilted character switching smoothly between working and waving Hi */}
         <motion.div
           animate={{
             rotateX: tilt.rx,
@@ -245,6 +296,18 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
     );
   }
 
+  // Determine active tech tool & rotating facial reaction (smile, thinking, winking, surprised)
+  const activeTool =
+    techIntroDone && activeTechIndex !== null && techTools[activeTechIndex]
+      ? techTools[activeTechIndex]
+      : null;
+  const activeReaction =
+    activeTechIndex !== null ? REACTION_FACES[activeTechIndex % REACTION_FACES.length] : REACTION_FACES[0];
+
+  // Subtle lean toward the row/col of the highlighted tech stack item ("look here, look there")
+  const techRowTilt = activeTechIndex !== null ? (Math.floor(activeTechIndex / 4) - 1) * -4 : 0;
+  const techColLean = activeTechIndex !== null ? ((activeTechIndex % 4) - 1.5) * 3 : 0;
+
   return (
     <div
       ref={containerRef}
@@ -256,6 +319,59 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
       title="Drag horizontally to rotate 3D character"
       className={`relative w-full h-72 sm:h-80 md:h-96 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing select-none ${className}`}
     >
+      {/* Animated Speech & Facial Reaction Callout ("Hi!" -> "Look at React!" with varied expressions) */}
+      <AnimatePresence mode="wait">
+        {isWavingHi ? (
+          <motion.div
+            key="tech-hi"
+            initial={{ opacity: 0, scale: 0.7, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.75, y: 6 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+            className="absolute top-1 right-2 sm:right-4 z-30 flex items-center gap-2 bg-white/95 border-2 border-slate-900 rounded-2xl px-3 py-1.5 shadow-[3px_3px_0px_0px_#0284c7] pointer-events-none"
+          >
+            <img
+              src={REACTION_FACES[0].src}
+              alt="Smiling"
+              className="w-9 h-9 rounded-full object-cover object-top bg-sky-50 border border-slate-200"
+            />
+            <span className="font-doodle-heading text-sm font-black text-slate-900 flex items-center gap-1">
+              <span>Hi! Look at my stack</span>
+              <motion.span
+                animate={{ rotate: [0, 22, -14, 22, 0] }}
+                transition={{ duration: 0.8, repeat: Infinity }}
+                className="inline-block origin-bottom-right"
+              >
+                👋
+              </motion.span>
+            </span>
+          </motion.div>
+        ) : activeTool ? (
+          <motion.div
+            key={`tech-react-${activeTool.name}`}
+            initial={{ opacity: 0, scale: 0.8, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: -6 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+            className="absolute top-1 right-1 sm:right-3 z-30 flex items-center gap-2 bg-white/95 border-2 border-slate-900 rounded-2xl px-2.5 py-1.5 shadow-[3px_3px_0px_0px_#0284c7] pointer-events-none"
+          >
+            <img
+              src={activeReaction.src}
+              alt={activeReaction.id}
+              className="w-9 h-9 rounded-full object-cover object-top bg-sky-50 border border-slate-200"
+            />
+            <div className="text-left pr-1">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-sky-600 leading-none">
+                {activeReaction.verb}
+              </div>
+              <div className="font-doodle-heading text-sm font-black text-slate-900 leading-tight">
+                {activeTool.name} →
+              </div>
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
       {/* Subtle floor shadow */}
       <div className="absolute bottom-4 w-36 h-5 rounded-full bg-slate-900/15 blur-xs pointer-events-none" />
 
@@ -265,8 +381,8 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
         alt="Devaroopa 3D character showing tech stack"
         animate={{
           y: [0, -5, 0],
-          rotateX: tilt.rx * 0.6,
-          rotateY: tilt.ry * 0.6,
+          rotateX: tilt.rx * 0.6 + techRowTilt,
+          rotateY: tilt.ry * 0.6 + techColLean,
         }}
         transition={{
           y: { duration: 3.4, repeat: Infinity, ease: 'easeInOut' },
