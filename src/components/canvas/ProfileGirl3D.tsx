@@ -37,12 +37,11 @@ const BEANBAG_WORK_POSE = '/assets/profile/girl_beanbag_3d.png';
 const BEANBAG_HI_POSE = '/assets/profile/girl_beanbag_hi_3d.png';
 
 /**
- * Animated 3D Pixar-style character component:
- * - "beanbag": Works on her laptop, looks up after 1 second to wave "Hi!" at the screen,
- *   then goes back to working on her laptop.
- * - "techstack": Spins a full 360° round on scroll, waves "Hi!", and then points/gestures
- *   through each tech stack item one by one with varied facial reactions (smile, thinking,
- *   winking, surprised), plus 360° drag rotation.
+ * Smoothly animated 3D Pixar-style character component (zero-stutter layered frames):
+ * - "beanbag": Works calmly on her laptop, smoothly raises her hand to wave "Hi!" after 1s,
+ *   then lowers her hand back to work with a warm smile.
+ * - "techstack": Performs a fluid 60fps 360° turntable spin, waves "Hi!", and spotlights each
+ *   tech stack item one by one with varied facial reactions.
  */
 export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
   variant,
@@ -53,21 +52,22 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [frameIndex, setFrameIndex] = useState<number>(0);
+  const [microYaw, setMicroYaw] = useState<number>(0);
   const [showGesturePose, setShowGesturePose] = useState<boolean>(false);
   const [hasDragged, setHasDragged] = useState<boolean>(false);
   const [isWavingHi, setIsWavingHi] = useState<boolean>(false);
   const [techIntroDone, setTechIntroDone] = useState<boolean>(false);
   const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
-  const dragStateRef = useRef<{ dragging: boolean; startX: number; startFrame: number }>({
+  const dragStateRef = useRef<{ dragging: boolean; startX: number; startAngle: number }>({
     dragging: false,
     startX: 0,
-    startFrame: 0,
+    startAngle: 0,
   });
 
   const onActiveTechChangeRef = useRef(onActiveTechChange);
   onActiveTechChangeRef.current = onActiveTechChange;
 
-  // Preload all 3D poses & reaction portraits for flicker-free animation
+  // Preload all 3D poses & reaction portraits
   useEffect(() => {
     [
       BEANBAG_WORK_POSE,
@@ -81,7 +81,7 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
     });
   }, []);
 
-  // Beanbag cycle: work on laptop -> after 1s look at screen & wave Hi -> return to work
+  // Beanbag cycle: work on laptop -> after 1s smoothly wave Hi -> lower hand & keep working
   useEffect(() => {
     if (variant !== 'beanbag') return;
     const el = containerRef.current;
@@ -97,7 +97,7 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
       if (returnTimer) clearTimeout(returnTimer);
       returnTimer = window.setTimeout(() => {
         setIsWavingHi(false);
-      }, 2200);
+      }, 2400);
     };
 
     const observer = new IntersectionObserver(
@@ -107,7 +107,7 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
             started = true;
             initialTimer = window.setTimeout(() => {
               triggerHiCycle();
-              repeatInterval = window.setInterval(triggerHiCycle, 8500);
+              repeatInterval = window.setInterval(triggerHiCycle, 9000);
             }, 1000);
           }
         });
@@ -124,13 +124,15 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
     };
   }, [variant]);
 
-  // TechStack: Full 360° spin -> say Hi! -> spotlight each tech stack item one by one
+  // TechStack: Fluid 60fps 360° turnaround spin -> wave Hi -> spotlight tech stack items
   useEffect(() => {
     if (variant !== 'techstack') return;
     const el = containerRef.current;
     if (!el) return;
 
-    const timers: number[] = [];
+    let rafId = 0;
+    let hiTimer: number | null = null;
+    let tourTimer: number | null = null;
     let spotlightInterval: number | null = null;
     let hasPlayed = false;
 
@@ -139,41 +141,50 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
         entries.forEach((entry) => {
           if (entry.isIntersecting && !hasPlayed) {
             hasPlayed = true;
-            // 1. Full 360° spin around (0 -> 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 0)
-            const fullSpin = [0, 1, 2, 3, 4, 5, 6, 7, 0];
-            fullSpin.forEach((idx, step) => {
-              const t = window.setTimeout(() => {
-                setShowGesturePose(false);
-                setFrameIndex(idx);
-              }, step * 95);
-              timers.push(t);
-            });
+            const startTime = performance.now();
+            const spinDuration = 1150; // Smooth 1.15s continuous 360° spin
 
-            // 2. Wave "Hi!" right after completing the 360° spin
-            const hiStart = fullSpin.length * 95 + 60;
-            timers.push(
-              window.setTimeout(() => {
-                setIsWavingHi(true);
-                setShowGesturePose(true);
-              }, hiStart)
-            );
+            const runSpin = (now: number) => {
+              const elapsed = now - startTime;
+              const p = Math.min(1, elapsed / spinDuration);
+              // Smooth ease-in-out cubic
+              const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+              const continuousFrame = eased * 8;
+              const idx = Math.floor(continuousFrame) % 8;
+              const subAngle = (continuousFrame - Math.floor(continuousFrame) - 0.5) * 14;
 
-            // 3. Begin spotlighting each tech stack item one by one ("look here, look there")
-            const tourStart = hiStart + 1300;
-            timers.push(
-              window.setTimeout(() => {
-                setIsWavingHi(false);
-                setTechIntroDone(true);
-                let currentIdx = 0;
-                if (techTools.length > 0) {
-                  onActiveTechChangeRef.current?.(0);
-                  spotlightInterval = window.setInterval(() => {
-                    currentIdx = (currentIdx + 1) % techTools.length;
-                    onActiveTechChangeRef.current?.(currentIdx);
-                  }, 1700);
-                }
-              }, tourStart)
-            );
+              setShowGesturePose(false);
+              setFrameIndex(idx);
+              setMicroYaw(subAngle);
+
+              if (p < 1) {
+                rafId = requestAnimationFrame(runSpin);
+              } else {
+                setFrameIndex(0);
+                setMicroYaw(0);
+                // Wave Hi! right after landing
+                hiTimer = window.setTimeout(() => {
+                  setIsWavingHi(true);
+                  setShowGesturePose(true);
+                }, 80);
+
+                // Start spotlighting each tech stack item one by one
+                tourTimer = window.setTimeout(() => {
+                  setIsWavingHi(false);
+                  setTechIntroDone(true);
+                  let currentIdx = 0;
+                  if (techTools.length > 0) {
+                    onActiveTechChangeRef.current?.(0);
+                    spotlightInterval = window.setInterval(() => {
+                      currentIdx = (currentIdx + 1) % techTools.length;
+                      onActiveTechChangeRef.current?.(currentIdx);
+                    }, 1800);
+                  }
+                }, 1450);
+              }
+            };
+
+            rafId = requestAnimationFrame(runSpin);
           }
         });
       },
@@ -183,7 +194,9 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
     observer.observe(el);
     return () => {
       observer.disconnect();
-      timers.forEach((t) => clearTimeout(t));
+      cancelAnimationFrame(rafId);
+      if (hiTimer) clearTimeout(hiTimer);
+      if (tourTimer) clearTimeout(tourTimer);
       if (spotlightInterval) clearInterval(spotlightInterval);
     };
   }, [variant, techTools.length]);
@@ -193,7 +206,7 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
     dragStateRef.current = {
       dragging: true,
       startX: e.clientX,
-      startFrame: frameIndex,
+      startAngle: frameIndex * 45,
     };
     setHasDragged(true);
     setShowGesturePose(false);
@@ -204,23 +217,25 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
     const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-    setTilt({ rx: -ny * 7, ry: nx * 10 });
+    setTilt({ rx: -ny * 6, ry: nx * 8 });
 
-    if (variant !== 'techstack') return;
-    if (!dragStateRef.current.dragging) return;
+    if (variant !== 'techstack' || !dragStateRef.current.dragging) return;
     const dx = e.clientX - dragStateRef.current.startX;
-    const step = Math.round(dx / 28);
-    const nextIdx = ((dragStateRef.current.startFrame + step) % 8 + 8) % 8;
-    setFrameIndex(nextIdx);
+    const angle = ((dragStateRef.current.startAngle + dx * 1.4) % 360 + 360) % 360;
+    const exactFrame = angle / 45;
+    setFrameIndex(Math.floor(exactFrame) % 8);
+    setMicroYaw((exactFrame - Math.floor(exactFrame) - 0.5) * 14);
   };
 
   const handlePointerUp = () => {
     dragStateRef.current.dragging = false;
+    setMicroYaw(0);
   };
 
   const handleMouseLeave = () => {
     setTilt({ rx: 0, ry: 0 });
     dragStateRef.current.dragging = false;
+    setMicroYaw(0);
     if (variant === 'techstack' && hasDragged) {
       window.setTimeout(() => {
         if (!dragStateRef.current.dragging) {
@@ -238,7 +253,7 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
         onMouseLeave={handleMouseLeave}
         onClick={() => {
           setIsWavingHi(true);
-          window.setTimeout(() => setIsWavingHi(false), 2200);
+          window.setTimeout(() => setIsWavingHi(false), 2400);
         }}
         style={{ perspective: 900 }}
         className={`relative w-full h-72 sm:h-80 md:h-96 flex items-center justify-center cursor-pointer select-none ${className}`}
@@ -246,16 +261,16 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
         <AnimatePresence>
           {isWavingHi && (
             <motion.div
-              initial={{ opacity: 0, scale: 0.7, y: 12 }}
+              initial={{ opacity: 0, scale: 0.75, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.75, y: 6 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+              exit={{ opacity: 0, scale: 0.8, y: 6 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
               className="absolute top-2 right-6 sm:right-10 z-30 bg-white/95 text-slate-900 px-3.5 py-1.5 rounded-2xl border-2 border-slate-900 shadow-[3px_3px_0px_0px_#0284c7] font-doodle-heading text-base font-black pointer-events-none flex items-center gap-1.5"
             >
               <span>Hi!</span>
               <motion.span
-                animate={{ rotate: [0, 22, -14, 22, 0] }}
-                transition={{ duration: 0.9, repeat: Infinity }}
+                animate={{ rotate: [0, 20, -12, 20, 0] }}
+                transition={{ duration: 0.85, repeat: Infinity }}
                 className="inline-block origin-bottom-right"
               >
                 👋
@@ -264,30 +279,32 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
           )}
         </AnimatePresence>
 
+        {/* Smooth single-motion crossfade between working and waving Hi */}
         <motion.div
           animate={{
             rotateX: tilt.rx,
             rotateY: tilt.ry,
-            y: isWavingHi ? [0, -6, 0] : [0, -4, 0],
+            y: isWavingHi ? -6 : 0,
+            scale: isWavingHi ? 1.02 : 1,
           }}
           transition={{
-            rotateX: { type: 'spring', stiffness: 180, damping: 20 },
-            rotateY: { type: 'spring', stiffness: 180, damping: 20 },
-            y: { duration: isWavingHi ? 1.8 : 3.6, repeat: Infinity, ease: 'easeInOut' },
+            type: 'spring',
+            stiffness: 120,
+            damping: 18,
           }}
           className="relative h-full w-full flex items-center justify-center pointer-events-none"
         >
           <img
             src={BEANBAG_WORK_POSE}
             alt="Devaroopa working on laptop on beanbag"
-            className={`absolute h-full w-auto object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.28)] transition-opacity duration-300 ${
+            className={`absolute h-full w-auto object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.28)] transition-opacity duration-500 ease-in-out ${
               isWavingHi ? 'opacity-0' : 'opacity-100'
             }`}
           />
           <img
             src={BEANBAG_HI_POSE}
             alt="Devaroopa waving Hi from beanbag"
-            className={`absolute h-full w-auto object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.28)] transition-opacity duration-300 ${
+            className={`absolute h-full w-auto object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.28)] transition-opacity duration-500 ease-in-out ${
               isWavingHi ? 'opacity-100' : 'opacity-0'
             }`}
           />
@@ -296,7 +313,6 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
     );
   }
 
-  // Determine active tech tool & rotating facial reaction (smile, thinking, winking, surprised)
   const activeTool =
     techIntroDone && activeTechIndex !== null && techTools[activeTechIndex]
       ? techTools[activeTechIndex]
@@ -304,9 +320,8 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
   const activeReaction =
     activeTechIndex !== null ? REACTION_FACES[activeTechIndex % REACTION_FACES.length] : REACTION_FACES[0];
 
-  // Subtle lean toward the row/col of the highlighted tech stack item ("look here, look there")
-  const techRowTilt = activeTechIndex !== null ? (Math.floor(activeTechIndex / 4) - 1) * -4 : 0;
-  const techColLean = activeTechIndex !== null ? ((activeTechIndex % 4) - 1.5) * 3 : 0;
+  const techRowTilt = activeTechIndex !== null ? (Math.floor(activeTechIndex / 4) - 1) * -3.5 : 0;
+  const techColLean = activeTechIndex !== null ? ((activeTechIndex % 4) - 1.5) * 2.5 : 0;
 
   return (
     <div
@@ -319,15 +334,14 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
       title="Drag horizontally to rotate 3D character"
       className={`relative w-full h-72 sm:h-80 md:h-96 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing select-none ${className}`}
     >
-      {/* Animated Speech & Facial Reaction Callout ("Hi!" -> "Look at React!" with varied expressions) */}
       <AnimatePresence mode="wait">
         {isWavingHi ? (
           <motion.div
             key="tech-hi"
-            initial={{ opacity: 0, scale: 0.7, y: 10 }}
+            initial={{ opacity: 0, scale: 0.8, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.75, y: 6 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+            exit={{ opacity: 0, scale: 0.85, y: 4 }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
             className="absolute top-1 right-2 sm:right-4 z-30 flex items-center gap-2 bg-white/95 border-2 border-slate-900 rounded-2xl px-3 py-1.5 shadow-[3px_3px_0px_0px_#0284c7] pointer-events-none"
           >
             <img
@@ -338,8 +352,8 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
             <span className="font-doodle-heading text-sm font-black text-slate-900 flex items-center gap-1">
               <span>Hi! Look at my stack</span>
               <motion.span
-                animate={{ rotate: [0, 22, -14, 22, 0] }}
-                transition={{ duration: 0.8, repeat: Infinity }}
+                animate={{ rotate: [0, 20, -12, 20, 0] }}
+                transition={{ duration: 0.85, repeat: Infinity }}
                 className="inline-block origin-bottom-right"
               >
                 👋
@@ -349,10 +363,10 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
         ) : activeTool ? (
           <motion.div
             key={`tech-react-${activeTool.name}`}
-            initial={{ opacity: 0, scale: 0.8, y: 8 }}
+            initial={{ opacity: 0, scale: 0.85, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: -6 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+            exit={{ opacity: 0, scale: 0.85, y: -4 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
             className="absolute top-1 right-1 sm:right-3 z-30 flex items-center gap-2 bg-white/95 border-2 border-slate-900 rounded-2xl px-2.5 py-1.5 shadow-[3px_3px_0px_0px_#0284c7] pointer-events-none"
           >
             <img
@@ -375,22 +389,38 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
       {/* Subtle floor shadow */}
       <div className="absolute bottom-4 w-36 h-5 rounded-full bg-slate-900/15 blur-xs pointer-events-none" />
 
-      <motion.img
-        key={showGesturePose ? 'gesture' : `turn-${frameIndex}`}
-        src={showGesturePose ? TECHSTACK_GESTURE_POSE : TURNAROUND_FRAMES[frameIndex]}
-        alt="Devaroopa 3D character showing tech stack"
+      {/* Persistent layered frames — never unmounted, so rotation has zero stutter/flicker */}
+      <motion.div
         animate={{
           y: [0, -5, 0],
-          rotateX: tilt.rx * 0.6 + techRowTilt,
-          rotateY: tilt.ry * 0.6 + techColLean,
+          rotateX: tilt.rx * 0.5 + techRowTilt,
+          rotateY: tilt.ry * 0.5 + techColLean + microYaw,
         }}
         transition={{
           y: { duration: 3.4, repeat: Infinity, ease: 'easeInOut' },
-          rotateX: { type: 'spring', stiffness: 180, damping: 20 },
-          rotateY: { type: 'spring', stiffness: 180, damping: 20 },
+          rotateX: { type: 'spring', stiffness: 140, damping: 20 },
+          rotateY: { type: 'spring', stiffness: 160, damping: 22 },
         }}
-        className="relative z-10 h-[92%] w-auto object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.18)] pointer-events-none"
-      />
+        className="relative z-10 h-[92%] w-full flex items-center justify-center pointer-events-none"
+      >
+        {TURNAROUND_FRAMES.map((src, idx) => (
+          <img
+            key={src}
+            src={src}
+            alt="Devaroopa 3D turnaround"
+            className={`absolute h-full w-auto object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.18)] transition-opacity duration-100 ease-linear ${
+              !showGesturePose && frameIndex === idx ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        ))}
+        <img
+          src={TECHSTACK_GESTURE_POSE}
+          alt="Devaroopa 3D character showing tech stack"
+          className={`absolute h-full w-auto object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.18)] transition-opacity duration-300 ease-in-out ${
+            showGesturePose ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      </motion.div>
 
       <span className="mt-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 pointer-events-none">
         ↔ Drag to rotate 360°
