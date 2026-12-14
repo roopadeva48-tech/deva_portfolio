@@ -6,16 +6,6 @@ interface ProfileGirl3DProps {
   className?: string;
 }
 
-type ExpressionId = 'happy' | 'surprised' | 'thinking' | 'winking' | 'sad';
-
-const EXPRESSIONS: { id: ExpressionId; label: string; src: string; caption: string }[] = [
-  { id: 'happy', label: 'Happy', src: '/assets/profile/expressions/happy.png', caption: 'Excited to build!' },
-  { id: 'surprised', label: 'Surprised', src: '/assets/profile/expressions/surprised.png', caption: 'Whoa, cool tech!' },
-  { id: 'thinking', label: 'Thinking', src: '/assets/profile/expressions/thinking.png', caption: 'Designing in 3D...' },
-  { id: 'winking', label: 'Winking', src: '/assets/profile/expressions/winking.png', caption: 'Got it covered!' },
-  { id: 'sad', label: 'Sad', src: '/assets/profile/expressions/sad.png', caption: 'Missing a semicolon...' },
-];
-
 const TURNAROUND_FRAMES = [
   '/assets/profile/turnaround/turn_0.png', // 0° Front
   '/assets/profile/turnaround/turn_1.png', // 45° Front-Left
@@ -28,10 +18,15 @@ const TURNAROUND_FRAMES = [
 ];
 
 const TECHSTACK_GESTURE_POSE = '/assets/profile/girl_techstack_3d.png';
+const BEANBAG_WORK_POSE = '/assets/profile/girl_beanbag_3d.png';
+const BEANBAG_HI_POSE = '/assets/profile/girl_beanbag_hi_3d.png';
 
 /**
- * Animated Pixar-style 3D character turnaround, pose & interactive facial expressions.
- * Uses the exact 8-angle 3D character design and 5 facial expressions with transparent backgrounds.
+ * Animated 3D Pixar-style character component:
+ * - "beanbag": Works on her laptop, looks up after 1 second to wave "Hi!" at the screen,
+ *   then goes back to working on her laptop (and repeats naturally or on hover/click).
+ * - "techstack": Rotates smoothly through the 3D turnaround when scrolled into view
+ *   and lands gesturing toward the tech stack, with 360° drag rotation.
  */
 export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
   variant,
@@ -41,26 +36,65 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
   const [frameIndex, setFrameIndex] = useState<number>(variant === 'techstack' ? 4 : 0);
   const [showGesturePose, setShowGesturePose] = useState<boolean>(false);
   const [hasDragged, setHasDragged] = useState<boolean>(false);
-  const [activeExpression, setActiveExpression] = useState<ExpressionId | null>(null);
+  const [isWavingHi, setIsWavingHi] = useState<boolean>(false);
+  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
   const dragStateRef = useRef<{ dragging: boolean; startX: number; startFrame: number }>({
     dragging: false,
     startX: 0,
     startFrame: 0,
   });
 
-  // Preload all turnaround frames, gesture pose, and expression portraits
+  // Preload all 3D poses so transitions are instant and flicker-free
   useEffect(() => {
-    TURNAROUND_FRAMES.forEach((src) => {
+    [BEANBAG_WORK_POSE, BEANBAG_HI_POSE, TECHSTACK_GESTURE_POSE, ...TURNAROUND_FRAMES].forEach((src) => {
       const img = new Image();
       img.src = src;
     });
-    const gestureImg = new Image();
-    gestureImg.src = TECHSTACK_GESTURE_POSE;
-    EXPRESSIONS.forEach((exp) => {
-      const img = new Image();
-      img.src = exp.src;
-    });
   }, []);
+
+  // Beanbag cycle: work on laptop -> after 1s look at screen & wave Hi -> return to work
+  useEffect(() => {
+    if (variant !== 'beanbag') return;
+    const el = containerRef.current;
+    if (!el) return;
+
+    let initialTimer: number | null = null;
+    let returnTimer: number | null = null;
+    let repeatInterval: number | null = null;
+    let started = false;
+
+    const triggerHiCycle = () => {
+      setIsWavingHi(true);
+      if (returnTimer) clearTimeout(returnTimer);
+      returnTimer = window.setTimeout(() => {
+        setIsWavingHi(false);
+      }, 2200);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !started) {
+            started = true;
+            // Wait 1 second while working, then look up & wave Hi, then back to work
+            initialTimer = window.setTimeout(() => {
+              triggerHiCycle();
+              repeatInterval = window.setInterval(triggerHiCycle, 8500);
+            }, 1000);
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (initialTimer) clearTimeout(initialTimer);
+      if (returnTimer) clearTimeout(returnTimer);
+      if (repeatInterval) clearInterval(repeatInterval);
+    };
+  }, [variant]);
 
   // Scroll-triggered 3D rotation when user moves to the Tech Stack section
   useEffect(() => {
@@ -114,6 +148,11 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+    setTilt({ rx: -ny * 7, ry: nx * 10 });
+
     if (variant !== 'techstack') return;
     if (!dragStateRef.current.dragging) return;
     const dx = e.clientX - dragStateRef.current.startX;
@@ -127,6 +166,7 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
   };
 
   const handleMouseLeave = () => {
+    setTilt({ rx: 0, ry: 0 });
     dragStateRef.current.dragging = false;
     if (variant === 'techstack' && hasDragged) {
       window.setTimeout(() => {
@@ -137,122 +177,108 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
     }
   };
 
-  const selectedExpressionObj = EXPRESSIONS.find((e) => e.id === activeExpression) || null;
-
-  const renderExpressionDock = (isDarkBg: boolean) => (
-    <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 z-20">
-      {EXPRESSIONS.map((exp) => {
-        const isActive = activeExpression === exp.id;
-        return (
-          <button
-            key={exp.id}
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setActiveExpression((prev) => (prev === exp.id ? null : exp.id));
-            }}
-            title={`${exp.label} expression`}
-            className={`group flex items-center gap-1 px-2 py-1 rounded-full border transition-all cursor-pointer text-[10px] font-bold ${
-              isActive
-                ? 'bg-cyan-400 text-slate-950 border-slate-900 shadow-[2px_2px_0px_0px_#0f172a] scale-105'
-                : isDarkBg
-                ? 'bg-sky-950/75 text-sky-100 border-sky-400/40 hover:bg-sky-900'
-                : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-sky-50 hover:border-sky-400'
-            }`}
-          >
-            <img
-              src={exp.src}
-              alt={exp.label}
-              className="w-5 h-5 rounded-full object-cover object-top"
-            />
-            <span>{exp.label}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-
-  const renderExpressionBubble = () => (
-    <AnimatePresence>
-      {selectedExpressionObj && (
-        <motion.div
-          key={selectedExpressionObj.id}
-          initial={{ opacity: 0, scale: 0.75, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.75, y: 8 }}
-          transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-          className="absolute top-1 right-1 sm:right-2 z-30 flex items-center gap-2 bg-white/95 border-2 border-slate-900 rounded-2xl px-2.5 py-1.5 shadow-[3px_3px_0px_0px_#0284c7] pointer-events-none"
-        >
-          <img
-            src={selectedExpressionObj.src}
-            alt={selectedExpressionObj.label}
-            className="w-11 h-11 rounded-full object-cover object-top border border-slate-200 bg-sky-50"
-          />
-          <div className="text-left pr-1">
-            <div className="text-[11px] font-black text-slate-900 leading-tight">
-              {selectedExpressionObj.label}
-            </div>
-            <div className="text-[10px] font-semibold text-sky-700 leading-tight">
-              {selectedExpressionObj.caption}
-            </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  );
-
   if (variant === 'beanbag') {
     return (
       <div
         ref={containerRef}
-        className={`relative w-full flex flex-col items-center justify-center select-none ${className}`}
+        onPointerMove={handlePointerMove}
+        onMouseLeave={handleMouseLeave}
+        onClick={() => {
+          setIsWavingHi(true);
+          window.setTimeout(() => setIsWavingHi(false), 2200);
+        }}
+        style={{ perspective: 900 }}
+        className={`relative w-full h-72 sm:h-80 md:h-96 flex items-center justify-center cursor-pointer select-none ${className}`}
       >
-        {renderExpressionBubble()}
-        <div className="relative w-full h-72 sm:h-80 md:h-96 flex items-center justify-center">
-          <motion.img
-            src="/assets/profile/girl_beanbag_3d.png"
-            alt="Devaroopa sitting on beanbag with laptop"
-            animate={{ y: [0, -8, 0] }}
-            transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="h-full w-auto object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.28)] pointer-events-none"
+        {/* Friendly "Hi!" bubble when she looks up from her laptop */}
+        <AnimatePresence>
+          {isWavingHi && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.7, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.75, y: 6 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+              className="absolute top-2 right-6 sm:right-10 z-30 bg-white/95 text-slate-900 px-3.5 py-1.5 rounded-2xl border-2 border-slate-900 shadow-[3px_3px_0px_0px_#0284c7] font-doodle-heading text-base font-black pointer-events-none flex items-center gap-1.5"
+            >
+              <span>Hi!</span>
+              <motion.span
+                animate={{ rotate: [0, 22, -14, 22, 0] }}
+                transition={{ duration: 0.9, repeat: Infinity }}
+                className="inline-block origin-bottom-right"
+              >
+                👋
+              </motion.span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* 3D tilted character switching smoothly between working and waving Hi */}
+        <motion.div
+          animate={{
+            rotateX: tilt.rx,
+            rotateY: tilt.ry,
+            y: isWavingHi ? [0, -6, 0] : [0, -4, 0],
+          }}
+          transition={{
+            rotateX: { type: 'spring', stiffness: 180, damping: 20 },
+            rotateY: { type: 'spring', stiffness: 180, damping: 20 },
+            y: { duration: isWavingHi ? 1.8 : 3.6, repeat: Infinity, ease: 'easeInOut' },
+          }}
+          className="relative h-full w-full flex items-center justify-center pointer-events-none"
+        >
+          <img
+            src={BEANBAG_WORK_POSE}
+            alt="Devaroopa working on laptop on beanbag"
+            className={`absolute h-full w-auto object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.28)] transition-opacity duration-300 ${
+              isWavingHi ? 'opacity-0' : 'opacity-100'
+            }`}
           />
-        </div>
-        {renderExpressionDock(true)}
+          <img
+            src={BEANBAG_HI_POSE}
+            alt="Devaroopa waving Hi from beanbag"
+            className={`absolute h-full w-auto object-contain drop-shadow-[0_18px_28px_rgba(15,23,42,0.28)] transition-opacity duration-300 ${
+              isWavingHi ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        </motion.div>
       </div>
     );
   }
 
   return (
-    <div className={`relative w-full flex flex-col items-center justify-center select-none ${className}`}>
-      {renderExpressionBubble()}
+    <div
+      ref={containerRef}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onMouseLeave={handleMouseLeave}
+      style={{ perspective: 900 }}
+      title="Drag horizontally to rotate 3D character"
+      className={`relative w-full h-72 sm:h-80 md:h-96 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing select-none ${className}`}
+    >
+      {/* Subtle floor shadow */}
+      <div className="absolute bottom-4 w-36 h-5 rounded-full bg-slate-900/15 blur-xs pointer-events-none" />
 
-      <div
-        ref={containerRef}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onMouseLeave={handleMouseLeave}
-        title="Drag horizontally to rotate 3D character"
-        className="relative w-full h-72 sm:h-80 md:h-96 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing"
-      >
-        {/* Subtle floor shadow */}
-        <div className="absolute bottom-4 w-36 h-5 rounded-full bg-slate-900/15 blur-xs pointer-events-none" />
+      <motion.img
+        key={showGesturePose ? 'gesture' : `turn-${frameIndex}`}
+        src={showGesturePose ? TECHSTACK_GESTURE_POSE : TURNAROUND_FRAMES[frameIndex]}
+        alt="Devaroopa 3D character showing tech stack"
+        animate={{
+          y: [0, -5, 0],
+          rotateX: tilt.rx * 0.6,
+          rotateY: tilt.ry * 0.6,
+        }}
+        transition={{
+          y: { duration: 3.4, repeat: Infinity, ease: 'easeInOut' },
+          rotateX: { type: 'spring', stiffness: 180, damping: 20 },
+          rotateY: { type: 'spring', stiffness: 180, damping: 20 },
+        }}
+        className="relative z-10 h-[92%] w-auto object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.18)] pointer-events-none"
+      />
 
-        <motion.img
-          key={showGesturePose ? 'gesture' : `turn-${frameIndex}`}
-          src={showGesturePose ? TECHSTACK_GESTURE_POSE : TURNAROUND_FRAMES[frameIndex]}
-          alt="Devaroopa 3D character showing tech stack"
-          animate={{ y: [0, -5, 0] }}
-          transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-          className="relative z-10 h-[92%] w-auto object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.18)] pointer-events-none"
-        />
-
-        <span className="mt-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 pointer-events-none">
-          ↔ Drag to rotate 360°
-        </span>
-      </div>
-
-      {renderExpressionDock(false)}
+      <span className="mt-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 pointer-events-none">
+        ↔ Drag to rotate 360°
+      </span>
     </div>
   );
 };
