@@ -371,143 +371,73 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
     handle.position.set(0, suitcaseHeight + 0.02, 0);
     girlRoot.add(handle);
 
-    // The Girl Figure (Roopa Deva) seated on top of the suitcase
+    // The Girl Figure (Devaroopa) seated on top of the suitcase — exact Pixar 3D character on transparent CanvasTexture
     const girlFigure = new THREE.Group();
-    girlFigure.position.set(0, suitcaseHeight, 0.06);
+    girlFigure.position.set(0, suitcaseHeight + 0.36, 0.24);
     girlRoot.add(girlFigure);
 
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfcd34d, roughness: 0.55 });
-    const sweaterMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 }); // Chic slate-charcoal knit sweater
-    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.7 }); // Classic blue denim
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0x171717, roughness: 0.35 }); // Long dark hair
-    const shoeUpperMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 });
-    const shoeSoleMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }); // White sneaker soles
+    const girlCanvas = document.createElement('canvas');
+    girlCanvas.width = 400;
+    girlCanvas.height = 1016;
+    const girlCtx = girlCanvas.getContext('2d')!;
+    const girlTexture = new THREE.CanvasTexture(girlCanvas);
+    girlTexture.colorSpace = THREE.SRGBColorSpace;
+    girlTexture.needsUpdate = true;
 
-    // Hips & Pelvis
-    const hips = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.28), pantsMat);
-    hips.position.set(0, 0.1, 0);
-    hips.castShadow = true;
-    girlFigure.add(hips);
+    const girlImg = new Image();
+    girlImg.src = '/assets/profile/girl_suitcase_sit.png';
+    let girlImgLoaded = false;
+    let lastBlinkState = false;
 
-    // Upper Thighs (extending forward naturally over suitcase edge)
-    const thighGeo = new THREE.CylinderGeometry(0.09, 0.08, 0.42);
-    const leftThigh = new THREE.Mesh(thighGeo, pantsMat);
-    leftThigh.rotation.x = Math.PI / 2;
-    leftThigh.position.set(-0.14, 0.1, 0.2);
-    leftThigh.castShadow = true;
-    girlFigure.add(leftThigh);
+    const drawGirlFrame = (isBlinking: boolean) => {
+      if (!girlImgLoaded) return;
+      girlCtx.clearRect(0, 0, 400, 1016);
+      girlCtx.drawImage(girlImg, 0, 0, 400, 1016);
 
-    const rightThigh = new THREE.Mesh(thighGeo, pantsMat);
-    rightThigh.rotation.x = Math.PI / 2;
-    rightThigh.position.set(0.14, 0.1, 0.2);
-    rightThigh.castShadow = true;
-    girlFigure.add(rightThigh);
+      if (isBlinking) {
+        // Draw natural human closed eyelids over her exact eye coordinates
+        const drawEyelid = (cx: number, cy: number, rx: number, ry: number) => {
+          girlCtx.save();
+          // Soft skin-tone eyelid fill
+          const grad = girlCtx.createLinearGradient(cx, cy - ry, cx, cy + ry);
+          grad.addColorStop(0, '#eab896');
+          grad.addColorStop(0.65, '#fccfb2');
+          grad.addColorStop(1, '#f4bfa0');
+          girlCtx.fillStyle = grad;
+          girlCtx.beginPath();
+          girlCtx.ellipse(cx, cy + 2, rx + 3, ry + 2, 0, 0, Math.PI * 2);
+          girlCtx.fill();
 
-    // Lower Legs (Dangling straight down over the front of the suitcase like in the photo)
-    const shinGeo = new THREE.CylinderGeometry(0.075, 0.065, 0.44);
-    const leftShin = new THREE.Mesh(shinGeo, pantsMat);
-    leftShin.position.set(-0.14, -0.14, 0.39);
-    leftShin.castShadow = true;
-    girlFigure.add(leftShin);
+          // Natural downward-curved lash line
+          girlCtx.strokeStyle = '#2b1810';
+          girlCtx.lineWidth = 4.2;
+          girlCtx.lineCap = 'round';
+          girlCtx.beginPath();
+          girlCtx.arc(cx, cy - 2, rx * 0.92, 0.18 * Math.PI, 0.82 * Math.PI);
+          girlCtx.stroke();
+          girlCtx.restore();
+        };
 
-    const rightShin = new THREE.Mesh(shinGeo, pantsMat);
-    rightShin.position.set(0.14, -0.14, 0.39);
-    rightShin.castShadow = true;
-    girlFigure.add(rightShin);
+        drawEyelid(148, 140, 24, 21);
+        drawEyelid(238, 136, 26, 21);
+      }
 
-    // Sneakers with white rubber soles (matching casual footwear in the photo)
-    function createSneaker(x: number) {
-      const shoeGroup = new THREE.Group();
-      shoeGroup.position.set(x, -0.38, 0.43);
+      girlTexture.needsUpdate = true;
+    };
 
-      const upper = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.11, 0.24), shoeUpperMat);
-      upper.position.y = 0.05;
-      upper.castShadow = true;
-      shoeGroup.add(upper);
+    girlImg.onload = () => {
+      girlImgLoaded = true;
+      drawGirlFrame(false);
+    };
 
-      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.25), shoeSoleMat);
-      sole.position.y = -0.01;
-      shoeGroup.add(sole);
-
-      return shoeGroup;
-    }
-
-    girlFigure.add(createSneaker(-0.14));
-    girlFigure.add(createSneaker(0.14));
-
-    // Torso / Sweater
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.48, 0.26), sweaterMat);
-    torso.position.set(0, 0.4, -0.02);
-    torso.castShadow = true;
-    girlFigure.add(torso);
-
-    // Neck & Head
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.1), skinMat);
-    neck.position.set(0, 0.66, -0.02);
-    girlFigure.add(neck);
-
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 24, 24), skinMat);
-    head.position.set(0, 0.83, -0.01);
-    head.castShadow = true;
-    girlFigure.add(head);
-
-    // Long stylish hair with back flow
-    const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.205, 20, 20), hairMat);
-    hairCrown.position.set(0, 0.86, -0.03);
-    hairCrown.scale.set(1.02, 1.05, 1.15);
-    girlFigure.add(hairCrown);
-
-    // Flowing hair strands down the back and shoulders
-    const hairFlowBack = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.52, 12), hairMat);
-    hairFlowBack.position.set(0, 0.65, -0.15);
-    hairFlowBack.rotation.x = -0.1;
-    girlFigure.add(hairFlowBack);
-
-    const hairSideLeft = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.36, 0.16), hairMat);
-    hairSideLeft.position.set(-0.16, 0.72, 0.02);
-    girlFigure.add(hairSideLeft);
-
-    const hairSideRight = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.36, 0.16), hairMat);
-    hairSideRight.position.set(0.16, 0.72, 0.02);
-    girlFigure.add(hairSideRight);
-
-    // Arms resting on thighs / suitcase edge (matching the casual posture in the photo)
-    const armGeo = new THREE.CylinderGeometry(0.065, 0.055, 0.46);
-    const leftArm = new THREE.Mesh(armGeo, sweaterMat);
-    leftArm.position.set(-0.25, 0.36, 0.06);
-    leftArm.rotation.z = 0.18;
-    leftArm.rotation.x = -0.22;
-    leftArm.castShadow = true;
-    girlFigure.add(leftArm);
-
-    const rightArm = new THREE.Mesh(armGeo, sweaterMat);
-    rightArm.position.set(0.25, 0.36, 0.06);
-    rightArm.rotation.z = -0.18;
-    rightArm.rotation.x = -0.22;
-    rightArm.castShadow = true;
-    girlFigure.add(rightArm);
-
-    // Hands
-    const handGeo = new THREE.SphereGeometry(0.05, 12, 12);
-    const leftHand = new THREE.Mesh(handGeo, skinMat);
-    leftHand.position.set(-0.22, 0.15, 0.22);
-    girlFigure.add(leftHand);
-
-    const rightHand = new THREE.Mesh(handGeo, skinMat);
-    rightHand.position.set(0.22, 0.15, 0.22);
-    girlFigure.add(rightHand);
-
-    // Golden Floating Beacon Crystal above her head
-    const beaconGeo = new THREE.OctahedronGeometry(0.13);
-    const beaconMat = new THREE.MeshStandardMaterial({
-      color: 0xfacc15,
-      emissive: 0xeab308,
-      emissiveIntensity: 0.8,
-      roughness: 0.2,
+    const girlPlaneMat = new THREE.MeshBasicMaterial({
+      map: girlTexture,
+      transparent: true,
+      alphaTest: 0.05,
+      side: THREE.DoubleSide,
     });
-    const beacon = new THREE.Mesh(beaconGeo, beaconMat);
-    beacon.position.set(0, 1.25, 0);
-    girlFigure.add(beacon);
+    const girlPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 1.72), girlPlaneMat);
+    girlFigure.add(girlPlane);
 
     // Halo pulse ring
     const haloRingGeo = new THREE.RingGeometry(0.7, 0.78, 32);
@@ -524,9 +454,7 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
 
     // Register interactive targets for the girl
     interactiveObjectsRef.current.push({ object: suitcase, landmarkId: 'girl_me' });
-    interactiveObjectsRef.current.push({ object: torso, landmarkId: 'girl_me' });
-    interactiveObjectsRef.current.push({ object: head, landmarkId: 'girl_me' });
-    interactiveObjectsRef.current.push({ object: beacon, landmarkId: 'girl_me' });
+    interactiveObjectsRef.current.push({ object: girlPlane, landmarkId: 'girl_me' });
 
     // --- 6. LEFT SIDE: MODERN CITY SKYSCRAPERS CLUSTER (MATCHING REFERENCE IMAGE) ---
     const skyscrapersRoot = new THREE.Group();
@@ -1234,13 +1162,33 @@ const getMobileCloudScale = (width: number, height: number): number => {
         rocketRoot.lookAt(nextRx, nextRy, nextRz);
       }
 
-      // Girl breathing & beacon pulse
+      // Girl looking left/right, friendly nod/shake toward viewer, and natural human eye blinking
       if (girlFigure) {
-        const breath = Math.sin(elapsedTime * 2.2) * 0.02;
-        torso.scale.set(1 + breath, 1 + breath, 1 + breath);
-        head.rotation.y = Math.sin(elapsedTime * 1.2) * 0.1;
-        beacon.rotation.y = elapsedTime * 2;
-        beacon.position.y = 1.25 + Math.sin(elapsedTime * 3) * 0.06;
+        const cycle = elapsedTime % 7.0;
+        let targetYaw = 0;
+        let targetPitch = 0;
+        let targetRoll = 0;
+        if (cycle < 1.8) {
+          targetYaw = -0.24;
+        } else if (cycle < 3.6) {
+          targetYaw = 0.24;
+        } else {
+          targetYaw = 0;
+          const nodPhase = (cycle - 3.6) * 4.2;
+          targetPitch = Math.sin(nodPhase) * 0.07;
+          targetRoll = Math.sin(nodPhase * 0.5) * 0.045;
+        }
+        girlFigure.rotation.y = THREE.MathUtils.lerp(girlFigure.rotation.y, targetYaw, 0.06);
+        girlFigure.rotation.x = THREE.MathUtils.lerp(girlFigure.rotation.x, targetPitch, 0.08);
+        girlFigure.rotation.z = THREE.MathUtils.lerp(girlFigure.rotation.z, targetRoll, 0.08);
+
+        // Natural human eye blink every ~3.4 seconds (quick 150ms blink)
+        const blinkCycle = elapsedTime % 3.4;
+        const isBlinking = blinkCycle > 3.22 && blinkCycle < 3.37;
+        if (isBlinking !== lastBlinkState) {
+          lastBlinkState = isBlinking;
+          drawGirlFrame(isBlinking);
+        }
       }
 
       // Clouds slow drift

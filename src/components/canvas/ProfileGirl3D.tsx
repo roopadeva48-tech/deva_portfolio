@@ -14,9 +14,6 @@ interface ProfileGirl3DProps {
   onActiveTechChange?: (index: number | null) => void;
 }
 
-const FRONT_TURNAROUND_POSE = '/assets/profile/turnaround/turn_0.png';
-const BACK_TURNAROUND_POSE = '/assets/profile/turnaround/turn_4.png';
-
 const REACTION_FACES = [
   { id: 'happy', src: '/assets/profile/expressions/happy.png', verb: 'Check out' },
   { id: 'thinking', src: '/assets/profile/expressions/thinking.png', verb: 'Building with' },
@@ -29,11 +26,11 @@ const BEANBAG_WORK_POSE = '/assets/profile/girl_beanbag_3d.png';
 const BEANBAG_HI_POSE = '/assets/profile/girl_beanbag_hi_3d.png';
 
 /**
- * Silky-smooth 60 FPS 3D Pixar-style character component:
+ * Animated 3D Pixar-style character component:
  * - "beanbag": Works calmly on her laptop, smoothly raises her hand to wave "Hi!" after 1s,
- *   then lowers her hand back to work with a warm smile (zero background shift).
- * - "techstack": Performs a continuous 60 FPS 3D `preserve-3d` 360° spin (front + back),
- *   waves "Hi!", and spotlights each tech stack item one by one with varied facial reactions.
+ *   then lowers her hand back to work.
+ * - "techstack": Stands gesturing toward the tech stack, greets with "Hi!", and continuously
+ *   highlights each item row by row (Row 1 -> Row 2 -> Row 3) with varied facial reactions.
  */
 export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
   variant,
@@ -43,34 +40,20 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
   onActiveTechChange,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [spinYaw, setSpinYaw] = useState<number>(0);
-  const [isSpinning, setIsSpinning] = useState<boolean>(false);
-  const [showGesturePose, setShowGesturePose] = useState<boolean>(true);
   const [isWavingHi, setIsWavingHi] = useState<boolean>(false);
   const [techIntroDone, setTechIntroDone] = useState<boolean>(false);
-  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
-  const dragStateRef = useRef<{ dragging: boolean; startX: number; startYaw: number }>({
-    dragging: false,
-    startX: 0,
-    startYaw: 0,
-  });
 
   const onActiveTechChangeRef = useRef(onActiveTechChange);
   onActiveTechChangeRef.current = onActiveTechChange;
 
   // Preload all poses & reaction portraits
   useEffect(() => {
-    [
-      BEANBAG_WORK_POSE,
-      BEANBAG_HI_POSE,
-      TECHSTACK_GESTURE_POSE,
-      FRONT_TURNAROUND_POSE,
-      BACK_TURNAROUND_POSE,
-      ...REACTION_FACES.map((r) => r.src),
-    ].forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
+    [BEANBAG_WORK_POSE, BEANBAG_HI_POSE, TECHSTACK_GESTURE_POSE, ...REACTION_FACES.map((r) => r.src)].forEach(
+      (src) => {
+        const img = new Image();
+        img.src = src;
+      }
+    );
   }, []);
 
   // Beanbag cycle: work on laptop -> after 1s smoothly wave Hi -> lower hand & keep working
@@ -116,14 +99,12 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
     };
   }, [variant]);
 
-  // TechStack: Continuous 60 FPS 360° 3D spin -> wave Hi! -> spotlight tech stack items
+  // TechStack: Greet briefly then continuously highlight Row 1 -> Row 2 -> Row 3 one by one
   useEffect(() => {
     if (variant !== 'techstack') return;
     const el = containerRef.current;
     if (!el) return;
 
-    let rafId = 0;
-    let hiTimer: number | null = null;
     let tourTimer: number | null = null;
     let spotlightInterval: number | null = null;
     let hasPlayed = false;
@@ -133,109 +114,42 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
         entries.forEach((entry) => {
           if (entry.isIntersecting && !hasPlayed) {
             hasPlayed = true;
-            setIsSpinning(true);
-            setShowGesturePose(false);
-            const startTime = performance.now();
-            const spinDuration = 1300; // Continuous 1.3s 360° spin
+            setIsWavingHi(true);
 
-            const runSpin = (now: number) => {
-              const p = Math.min(1, (now - startTime) / spinDuration);
-              const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-              setSpinYaw(eased * 360);
-
-              if (p < 1) {
-                rafId = requestAnimationFrame(runSpin);
-              } else {
-                setSpinYaw(0);
-                setIsSpinning(false);
-                setShowGesturePose(true);
-
-                hiTimer = window.setTimeout(() => {
-                  setIsWavingHi(true);
-                }, 60);
-
-                tourTimer = window.setTimeout(() => {
-                  setIsWavingHi(false);
-                  setTechIntroDone(true);
-                  let currentIdx = 0;
-                  if (techTools.length > 0) {
-                    onActiveTechChangeRef.current?.(0);
-                    spotlightInterval = window.setInterval(() => {
-                      currentIdx = (currentIdx + 1) % techTools.length;
-                      onActiveTechChangeRef.current?.(currentIdx);
-                    }, 1800);
-                  }
-                }, 1400);
+            tourTimer = window.setTimeout(() => {
+              setIsWavingHi(false);
+              setTechIntroDone(true);
+              let currentIdx = 0;
+              if (techTools.length > 0) {
+                onActiveTechChangeRef.current?.(0);
+                spotlightInterval = window.setInterval(() => {
+                  currentIdx = (currentIdx + 1) % techTools.length;
+                  onActiveTechChangeRef.current?.(currentIdx);
+                }, 1450);
               }
-            };
-
-            rafId = requestAnimationFrame(runSpin);
+            }, 1100);
           }
         });
       },
-      { threshold: 0.3 }
+      { threshold: 0.25 }
     );
 
     observer.observe(el);
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(rafId);
-      if (hiTimer) clearTimeout(hiTimer);
       if (tourTimer) clearTimeout(tourTimer);
       if (spotlightInterval) clearInterval(spotlightInterval);
     };
   }, [variant, techTools.length]);
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (variant !== 'techstack' || isSpinning) return;
-    dragStateRef.current = {
-      dragging: true,
-      startX: e.clientX,
-      startYaw: spinYaw,
-    };
-    setShowGesturePose(false);
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-    setTilt({ rx: -ny * 6, ry: nx * 8 });
-
-    if (variant !== 'techstack' || !dragStateRef.current.dragging) return;
-    const dx = e.clientX - dragStateRef.current.startX;
-    setSpinYaw(dragStateRef.current.startYaw + dx * 1.1);
-  };
-
-  const handlePointerUp = () => {
-    if (dragStateRef.current.dragging) {
-      dragStateRef.current.dragging = false;
-      setSpinYaw(0);
-      setShowGesturePose(true);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({ rx: 0, ry: 0 });
-    if (dragStateRef.current.dragging) {
-      dragStateRef.current.dragging = false;
-      setSpinYaw(0);
-      setShowGesturePose(true);
-    }
-  };
-
   if (variant === 'beanbag') {
     return (
       <div
         ref={containerRef}
-        onPointerMove={handlePointerMove}
-        onMouseLeave={handleMouseLeave}
         onClick={() => {
           setIsWavingHi(true);
           window.setTimeout(() => setIsWavingHi(false), 2400);
         }}
-        style={{ perspective: 900 }}
         className={`relative w-full h-72 sm:h-80 md:h-96 flex items-center justify-center cursor-pointer select-none ${className}`}
       >
         <AnimatePresence>
@@ -259,19 +173,9 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
           )}
         </AnimatePresence>
 
-        {/* Smooth single-motion crossfade between working and waving Hi */}
         <motion.div
-          animate={{
-            rotateX: tilt.rx,
-            rotateY: tilt.ry,
-            y: isWavingHi ? -5 : 0,
-            scale: isWavingHi ? 1.015 : 1,
-          }}
-          transition={{
-            type: 'spring',
-            stiffness: 120,
-            damping: 18,
-          }}
+          animate={{ y: isWavingHi ? -4 : 0 }}
+          transition={{ type: 'spring', stiffness: 120, damping: 18 }}
           className="relative h-full w-full flex items-center justify-center pointer-events-none"
         >
           <img
@@ -300,20 +204,13 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
   const activeReaction =
     activeTechIndex !== null ? REACTION_FACES[activeTechIndex % REACTION_FACES.length] : REACTION_FACES[0];
 
-  const techRowTilt = activeTechIndex !== null ? (Math.floor(activeTechIndex / 4) - 1) * -3.5 : 0;
-  const techColLean = activeTechIndex !== null ? ((activeTechIndex % 4) - 1.5) * 2.5 : 0;
-  const currentYaw = isSpinning || dragStateRef.current.dragging ? spinYaw : tilt.ry * 0.5 + techColLean;
+  // Subtle vertical shift matching Row 1 / Row 2 / Row 3
+  const rowOffsetY = activeTechIndex !== null ? (Math.floor(activeTechIndex / 4) - 1) * 6 : 0;
 
   return (
     <div
       ref={containerRef}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onMouseLeave={handleMouseLeave}
-      style={{ perspective: 1000 }}
-      title="Drag horizontally to rotate 3D character"
-      className={`relative w-full h-72 sm:h-80 md:h-96 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing select-none ${className}`}
+      className={`relative w-full h-72 sm:h-80 md:h-96 flex flex-col items-center justify-center select-none ${className}`}
     >
       <AnimatePresence mode="wait">
         {isWavingHi ? (
@@ -368,40 +265,15 @@ export const ProfileGirl3D: React.FC<ProfileGirl3DProps> = ({
       </AnimatePresence>
 
       {/* Subtle floor shadow */}
-      <div className="absolute bottom-4 w-36 h-5 rounded-full bg-slate-900/15 blur-xs pointer-events-none" />
+      <div className="absolute bottom-3 w-36 h-5 rounded-full bg-slate-900/15 blur-xs pointer-events-none" />
 
-      {/* Continuous 60fps double-sided 3D container (no discrete frame-flipping stutter) */}
-      <div
-        style={{
-          transformStyle: 'preserve-3d',
-          transform: `rotateX(${tilt.rx * 0.45 + techRowTilt}deg) rotateY(${currentYaw}deg)`,
-          transition: isSpinning || dragStateRef.current.dragging ? 'none' : 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
-        className="relative z-10 h-[92%] w-full flex items-center justify-center pointer-events-none"
-      >
-        {/* Front Face (0° to 90°, 270° to 360°) */}
-        <img
-          src={showGesturePose ? TECHSTACK_GESTURE_POSE : FRONT_TURNAROUND_POSE}
-          alt="Devaroopa 3D character showing tech stack"
-          style={{ backfaceVisibility: 'hidden' }}
-          className="absolute h-full w-auto object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.18)]"
-        />
-
-        {/* Back Face (90° to 270° — seamless 180° back view during 360° spin) */}
-        <img
-          src={BACK_TURNAROUND_POSE}
-          alt="Devaroopa 3D character back view"
-          style={{
-            backfaceVisibility: 'hidden',
-            transform: 'rotateY(180deg)',
-          }}
-          className="absolute h-full w-auto object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.18)]"
-        />
-      </div>
-
-      <span className="mt-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 pointer-events-none">
-        ↔ Drag to rotate 360°
-      </span>
+      <motion.img
+        src={TECHSTACK_GESTURE_POSE}
+        alt="Devaroopa 3D character showing tech stack"
+        animate={{ y: [rowOffsetY - 4, rowOffsetY + 4, rowOffsetY - 4] }}
+        transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
+        className="relative z-10 h-[94%] w-auto object-contain drop-shadow-[0_12px_20px_rgba(15,23,42,0.18)] pointer-events-none"
+      />
     </div>
   );
 };
