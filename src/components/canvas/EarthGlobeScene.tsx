@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
 import { Landmark, LandmarkId } from '../../types';
 import { sound } from '../../utils/audio';
+import { buildSeatedGirl3D } from './buildSeatedGirl3D';
 
 interface EarthGlobeSceneProps {
   landmarks: Landmark[];
@@ -371,73 +372,10 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
     handle.position.set(0, suitcaseHeight + 0.02, 0);
     girlRoot.add(handle);
 
-    // The Girl Figure (Devaroopa) seated on top of the suitcase — exact Pixar 3D character on transparent CanvasTexture
-    const girlFigure = new THREE.Group();
-    girlFigure.position.set(0, suitcaseHeight + 0.36, 0.24);
+    // The Girl Figure (Devaroopa) — true 360° sculpted 3D character seated on the suitcase
+    const girlRig = buildSeatedGirl3D(suitcaseHeight);
+    const girlFigure = girlRig.girlFigure;
     girlRoot.add(girlFigure);
-
-    const girlCanvas = document.createElement('canvas');
-    girlCanvas.width = 400;
-    girlCanvas.height = 1016;
-    const girlCtx = girlCanvas.getContext('2d')!;
-    const girlTexture = new THREE.CanvasTexture(girlCanvas);
-    girlTexture.colorSpace = THREE.SRGBColorSpace;
-    girlTexture.needsUpdate = true;
-
-    const girlImg = new Image();
-    girlImg.src = '/assets/profile/girl_suitcase_sit.png';
-    let girlImgLoaded = false;
-    let lastBlinkState = false;
-
-    const drawGirlFrame = (isBlinking: boolean) => {
-      if (!girlImgLoaded) return;
-      girlCtx.clearRect(0, 0, 400, 1016);
-      girlCtx.drawImage(girlImg, 0, 0, 400, 1016);
-
-      if (isBlinking) {
-        // Draw natural human closed eyelids over her exact eye coordinates
-        const drawEyelid = (cx: number, cy: number, rx: number, ry: number) => {
-          girlCtx.save();
-          // Soft skin-tone eyelid fill
-          const grad = girlCtx.createLinearGradient(cx, cy - ry, cx, cy + ry);
-          grad.addColorStop(0, '#eab896');
-          grad.addColorStop(0.65, '#fccfb2');
-          grad.addColorStop(1, '#f4bfa0');
-          girlCtx.fillStyle = grad;
-          girlCtx.beginPath();
-          girlCtx.ellipse(cx, cy + 2, rx + 3, ry + 2, 0, 0, Math.PI * 2);
-          girlCtx.fill();
-
-          // Natural downward-curved lash line
-          girlCtx.strokeStyle = '#2b1810';
-          girlCtx.lineWidth = 4.2;
-          girlCtx.lineCap = 'round';
-          girlCtx.beginPath();
-          girlCtx.arc(cx, cy - 2, rx * 0.92, 0.18 * Math.PI, 0.82 * Math.PI);
-          girlCtx.stroke();
-          girlCtx.restore();
-        };
-
-        drawEyelid(148, 140, 24, 21);
-        drawEyelid(238, 136, 26, 21);
-      }
-
-      girlTexture.needsUpdate = true;
-    };
-
-    girlImg.onload = () => {
-      girlImgLoaded = true;
-      drawGirlFrame(false);
-    };
-
-    const girlPlaneMat = new THREE.MeshBasicMaterial({
-      map: girlTexture,
-      transparent: true,
-      alphaTest: 0.05,
-      side: THREE.DoubleSide,
-    });
-    const girlPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.68, 1.72), girlPlaneMat);
-    girlFigure.add(girlPlane);
 
     // Halo pulse ring
     const haloRingGeo = new THREE.RingGeometry(0.7, 0.78, 32);
@@ -452,9 +390,11 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
     haloRing.position.set(0, 0.02, 0);
     girlRoot.add(haloRing);
 
-    // Register interactive targets for the girl
+    // Register interactive targets for the girl & suitcase
     interactiveObjectsRef.current.push({ object: suitcase, landmarkId: 'girl_me' });
-    interactiveObjectsRef.current.push({ object: girlPlane, landmarkId: 'girl_me' });
+    girlRig.interactiveMeshes.forEach((m) => {
+      interactiveObjectsRef.current.push({ object: m, landmarkId: 'girl_me' });
+    });
 
     // --- 6. LEFT SIDE: MODERN CITY SKYSCRAPERS CLUSTER (MATCHING REFERENCE IMAGE) ---
     const skyscrapersRoot = new THREE.Group();
@@ -1162,33 +1102,39 @@ const getMobileCloudScale = (width: number, height: number): number => {
         rocketRoot.lookAt(nextRx, nextRy, nextRz);
       }
 
-      // Girl looking left/right, friendly nod/shake toward viewer, and natural human eye blinking
-      if (girlFigure) {
+      // Girl breathing, head look left/right + nod, natural human eyelid blink, and swaying 3D hair
+      if (girlRig) {
+        const breath = Math.sin(elapsedTime * 2.1) * 0.014;
+        girlRig.torsoMesh.scale.set(1.12 + breath, 1 + breath, 0.78 + breath);
+
         const cycle = elapsedTime % 7.0;
         let targetYaw = 0;
         let targetPitch = 0;
         let targetRoll = 0;
         if (cycle < 1.8) {
-          targetYaw = -0.24;
+          targetYaw = -0.36;
         } else if (cycle < 3.6) {
-          targetYaw = 0.24;
+          targetYaw = 0.36;
         } else {
           targetYaw = 0;
           const nodPhase = (cycle - 3.6) * 4.2;
-          targetPitch = Math.sin(nodPhase) * 0.07;
+          targetPitch = Math.sin(nodPhase) * 0.08;
           targetRoll = Math.sin(nodPhase * 0.5) * 0.045;
         }
-        girlFigure.rotation.y = THREE.MathUtils.lerp(girlFigure.rotation.y, targetYaw, 0.06);
-        girlFigure.rotation.x = THREE.MathUtils.lerp(girlFigure.rotation.x, targetPitch, 0.08);
-        girlFigure.rotation.z = THREE.MathUtils.lerp(girlFigure.rotation.z, targetRoll, 0.08);
+        girlRig.headGroup.rotation.y = THREE.MathUtils.lerp(girlRig.headGroup.rotation.y, targetYaw, 0.06);
+        girlRig.headGroup.rotation.x = THREE.MathUtils.lerp(girlRig.headGroup.rotation.x, targetPitch, 0.08);
+        girlRig.headGroup.rotation.z = THREE.MathUtils.lerp(girlRig.headGroup.rotation.z, targetRoll, 0.08);
 
-        // Natural human eye blink every ~3.4 seconds (quick 150ms blink)
+        // Natural human eye blink every ~3.4s
         const blinkCycle = elapsedTime % 3.4;
-        const isBlinking = blinkCycle > 3.22 && blinkCycle < 3.37;
-        if (isBlinking !== lastBlinkState) {
-          lastBlinkState = isBlinking;
-          drawGirlFrame(isBlinking);
-        }
+        const isBlinking = blinkCycle > 3.22 && blinkCycle < 3.38;
+        girlRig.updateBlink(isBlinking);
+
+        // Gentle breeze swaying through her 3D wavy hair strands
+        girlRig.hairStrands.forEach((s) => {
+          s.mesh.rotation.z = s.baseRotZ + Math.sin(elapsedTime * 2.2 + s.phase) * 0.055;
+          s.mesh.rotation.x = s.baseRotX + Math.cos(elapsedTime * 1.8 + s.phase) * 0.035;
+        });
       }
 
       // Clouds slow drift
