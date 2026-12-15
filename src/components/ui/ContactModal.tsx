@@ -36,16 +36,6 @@ export const ContactModal: React.FC<ContactModalProps> = ({
   const [success, setSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [runStep, setRunStep] = useState<1 | 2>(1);
-
-  useEffect(() => {
-    if (stage === 'running') {
-      const interval = setInterval(() => {
-        setRunStep((prev) => (prev === 1 ? 2 : 1));
-      }, 140);
-      return () => clearInterval(interval);
-    }
-  }, [stage]);
 
   const timersRef = useRef<NodeJS.Timeout[]>([]);
 
@@ -74,34 +64,33 @@ export const ContactModal: React.FC<ContactModalProps> = ({
     clearTimers();
     setStage('running');
 
-    // Stage 1 -> Stage 2 (Postman trips & releases letter)
+    // Stage 1 -> Stage 3 (Video plays postman walking & extending letter -> letter flies to camera)
     const t1 = setTimeout(() => {
       setStage('tripping');
       sound.playClick();
-    }, 2000);
+    }, 3900);
 
-    // Stage 2 -> Stage 3 (Letter flies toward camera)
     const t2 = setTimeout(() => {
       setStage('flying');
       sound.playZoom();
-    }, 3100);
+    }, 4500);
 
     // Stage 3 -> Stage 4 (Letter covers full screen)
     const t3 = setTimeout(() => {
       setStage('fullscreen_envelope');
-    }, 4100);
+    }, 5500);
 
     // Stage 4 -> Stage 5 (Envelope flap opens with golden glow)
     const t4 = setTimeout(() => {
       setStage('opening');
       sound.playChime();
-    }, 4800);
+    }, 6200);
 
     // Stage 5 -> Stage 6 (Contact postcard reveals inside)
     const t5 = setTimeout(() => {
       setStage('revealed');
       setHasPlayedOnce(true);
-    }, 5700);
+    }, 7100);
 
     timersRef.current = [t1, t2, t3, t4, t5];
   };
@@ -238,104 +227,30 @@ export const ContactModal: React.FC<ContactModalProps> = ({
               <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/20 via-transparent to-amber-200/10 pointer-events-none" />
             </div>
 
-            {/* SCENE 1: Exact Illustrated Postman Running Smoothly Along the Cobblestone Path */}
-            {stage === 'running' && (
-              <motion.div
-                initial={{ left: '15%', bottom: '38%', scale: 0.32 }}
-                animate={{
-                  left: ['15%', '26%', '39%'],
-                  bottom: ['38%', '25%', '13%'],
-                  scale: [0.32, 0.62, 0.96],
-                }}
-                transition={{ duration: 2.0, times: [0, 0.48, 1], ease: [0.22, 0.61, 0.36, 1] }}
-                style={{ transformOrigin: 'bottom center' }}
-                className="absolute z-20 w-56 sm:w-72 md:w-80 select-none pointer-events-none"
-              >
-                {/* Ground contact shadow on cobblestones */}
-                <motion.div
-                  animate={{
-                    scale: [0.9, 1.08, 0.9],
-                    opacity: [0.35, 0.55, 0.35],
-                  }}
-                  transition={{ duration: 0.28, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute bottom-3 left-1/2 -translate-x-1/2 w-36 h-4 bg-slate-950/40 rounded-full blur-[4px]"
-                />
-
-                {/* Smooth, natural stride motion (no bush jumping) */}
-                <motion.div
-                  animate={{
-                    y: [0, -6, 0, -6, 0],
-                    rotate: [-1, 1.5, -1, 1.5, -1],
-                  }}
-                  transition={{ duration: 0.28, repeat: Infinity, ease: 'easeInOut' }}
-                  className="relative"
-                >
-                  <img
-                    src={
-                      runStep === 1
-                        ? '/assets/postman/postman_running.png'
-                        : '/assets/postman/postman_running_step2.png'
-                    }
-                    alt="Postman running along cobblestone road"
-                    className="w-full h-auto drop-shadow-sm select-none"
-                  />
-                </motion.div>
-              </motion.div>
+            {/* SCENE 1 & 2: Full-Motion Postman Walk Video (stops & holds out the wax-sealed letter) */}
+            {(stage === 'running' || stage === 'tripping' || stage === 'flying') && (
+              <video
+                src="/assets/postman/postman_walk.mp4"
+                autoPlay
+                muted
+                playsInline
+                className={`absolute inset-0 z-10 w-full h-full object-cover transition-all duration-700 ${
+                  stage === 'flying' ? 'blur-[2px] brightness-95' : ''
+                }`}
+              />
             )}
 
-            {/* SCENE 2: Postman Trips and Falls on the Cobblestone Path */}
-            {stage === 'tripping' && (
-              <motion.div
-                initial={{ left: '39%', bottom: '13%', scale: 0.96 }}
-                animate={{ left: '43%', bottom: '10%', scale: 1.0 }}
-                transition={{ duration: 0.85, ease: 'easeOut' }}
-                style={{ transformOrigin: 'bottom center' }}
-                className="absolute z-20 w-56 sm:w-72 md:w-80 select-none pointer-events-none"
-              >
-                <motion.div
-                  initial={{ scale: 0.9, opacity: 0.45 }}
-                  animate={{ scale: 1.25, opacity: 0.65 }}
-                  transition={{ duration: 0.45 }}
-                  className="absolute bottom-2 left-1/2 -translate-x-1/2 w-40 h-5 bg-slate-950/40 rounded-full blur-[4px]"
-                />
-
-                <motion.div
-                  initial={{ rotate: 0, y: 0 }}
-                  animate={{
-                    rotate: [0, -10, 14, 8],
-                    y: [0, -10, 10, 6],
-                  }}
-                  transition={{ duration: 0.85, ease: 'easeOut' }}
-                  className="relative"
-                >
-                  <img
-                    src="/assets/postman/postman_falling.png"
-                    alt="Postman tripping and falling on pathway"
-                    className="w-full h-auto drop-shadow-sm"
-                  />
-
-                  <motion.div
-                    initial={{ scale: 0.4, opacity: 0 }}
-                    animate={{ scale: [0.4, 1.2, 0.9], opacity: [0, 0.85, 0] }}
-                    transition={{ duration: 0.6 }}
-                    className="absolute bottom-4 right-10 flex items-center gap-1 text-slate-800/80 font-mono text-xl"
-                  >
-                    <span>💨</span>
-                    <span>✦</span>
-                  </motion.div>
-                </motion.div>
-              </motion.div>
-            )}
-
-            {/* SCENE 3: The Released Letter Flies Out Clear of His Face Toward Camera */}
+            {/* SCENE 3: The Wax-Sealed Letter Flies From His Hand Directly Toward Camera */}
             {(stage === 'tripping' || stage === 'flying') && (
               <motion.div
                 initial={{
-                  left: '58%',
-                  bottom: '34%',
-                  scale: 0.25,
-                  rotate: -14,
-                  opacity: 1,
+                  left: '62%',
+                  top: '50%',
+                  x: '-50%',
+                  y: '-50%',
+                  scale: 0.35,
+                  rotate: -8,
+                  opacity: 0,
                 }}
                 animate={
                   stage === 'flying'
@@ -349,10 +264,13 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                         opacity: 1,
                       }
                     : {
-                        left: '60%',
-                        bottom: '38%',
-                        scale: 0.48,
-                        rotate: 8,
+                        left: '62%',
+                        top: '50%',
+                        x: '-50%',
+                        y: '-50%',
+                        scale: 0.65,
+                        rotate: 4,
+                        opacity: 1,
                       }
                 }
                 transition={
