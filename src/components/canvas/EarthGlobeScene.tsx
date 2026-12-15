@@ -1125,10 +1125,12 @@ const getMobileCloudScale = (width: number, height: number): number => {
         girlRig.headGroup.rotation.x = THREE.MathUtils.lerp(girlRig.headGroup.rotation.x, targetPitch, 0.08);
         girlRig.headGroup.rotation.z = THREE.MathUtils.lerp(girlRig.headGroup.rotation.z, targetRoll, 0.08);
 
-        // Natural human eye blink every ~3.4s
+        // Natural human eyelid blink every ~3.4s (with smooth eyelid rotation)
         const blinkCycle = elapsedTime % 3.4;
         const isBlinking = blinkCycle > 3.22 && blinkCycle < 3.38;
-        girlRig.updateBlink(isBlinking);
+        const targetLidRot = isBlinking ? 1.38 : -0.35;
+        girlRig.leftEyelid.rotation.x = THREE.MathUtils.lerp(girlRig.leftEyelid.rotation.x, targetLidRot, 0.45);
+        girlRig.rightEyelid.rotation.x = THREE.MathUtils.lerp(girlRig.rightEyelid.rotation.x, targetLidRot, 0.45);
 
         // Gentle breeze swaying through her 3D wavy hair strands
         girlRig.hairStrands.forEach((s) => {

@@ -36,14 +36,13 @@ export const ContactModal: React.FC<ContactModalProps> = ({
   const [success, setSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
-  // Alternating 2-leg run cycle: Step 1 (right leg lead) <-> Step 2 (left leg lead)
   const [runStep, setRunStep] = useState<1 | 2>(1);
 
   useEffect(() => {
     if (stage === 'running') {
       const interval = setInterval(() => {
         setRunStep((prev) => (prev === 1 ? 2 : 1));
-      }, 160);
+      }, 140);
       return () => clearInterval(interval);
     }
   }, [stage]);
@@ -239,31 +238,36 @@ export const ContactModal: React.FC<ContactModalProps> = ({
               <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/20 via-transparent to-amber-200/10 pointer-events-none" />
             </div>
 
-            {/* SCENE 1: Postman Runs Along the Cobblestone Pathway with Alternating 2-Leg Run Cycle */}
+            {/* SCENE 1: Exact Illustrated Postman Running Smoothly Along the Cobblestone Path */}
             {stage === 'running' && (
               <motion.div
-                initial={{ left: '6%', bottom: '15%', scale: 0.65 }}
-                animate={{ left: '38%', bottom: '10%', scale: 1.05 }}
-                transition={{ duration: 2.0, ease: [0.25, 1, 0.45, 1] }}
-                className="absolute z-20 w-64 sm:w-80 md:w-92 select-none pointer-events-none"
+                initial={{ left: '15%', bottom: '38%', scale: 0.32 }}
+                animate={{
+                  left: ['15%', '26%', '39%'],
+                  bottom: ['38%', '25%', '13%'],
+                  scale: [0.32, 0.62, 0.96],
+                }}
+                transition={{ duration: 2.0, times: [0, 0.48, 1], ease: [0.22, 0.61, 0.36, 1] }}
+                style={{ transformOrigin: 'bottom center' }}
+                className="absolute z-20 w-56 sm:w-72 md:w-80 select-none pointer-events-none"
               >
-                {/* Dynamic foot shadow on stones */}
+                {/* Ground contact shadow on cobblestones */}
                 <motion.div
                   animate={{
-                    scale: [0.85, 1.15, 0.85, 1.15, 0.85],
-                    opacity: [0.35, 0.65, 0.35, 0.65, 0.35],
+                    scale: [0.9, 1.08, 0.9],
+                    opacity: [0.35, 0.55, 0.35],
                   }}
-                  transition={{ duration: 0.32, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute bottom-4 left-10 w-40 h-5 bg-slate-950/40 rounded-full blur-[4px]"
+                  transition={{ duration: 0.28, repeat: Infinity, ease: 'easeInOut' }}
+                  className="absolute bottom-3 left-1/2 -translate-x-1/2 w-36 h-4 bg-slate-950/40 rounded-full blur-[4px]"
                 />
 
-                {/* Stride bounce & tilt synced with 2-leg alternating steps */}
+                {/* Smooth, natural stride motion (no bush jumping) */}
                 <motion.div
                   animate={{
-                    y: [0, -18, 0, -18, 0],
-                    rotate: [-1.5, 2, -1.5, 2, -1.5],
+                    y: [0, -6, 0, -6, 0],
+                    rotate: [-1, 1.5, -1, 1.5, -1],
                   }}
-                  transition={{ duration: 0.32, repeat: Infinity, ease: 'easeInOut' }}
+                  transition={{ duration: 0.28, repeat: Infinity, ease: 'easeInOut' }}
                   className="relative"
                 >
                   <img
@@ -272,44 +276,34 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                         ? '/assets/postman/postman_running.png'
                         : '/assets/postman/postman_running_step2.png'
                     }
-                    alt="Postman running with alternating 2 legs"
+                    alt="Postman running along cobblestone road"
                     className="w-full h-auto drop-shadow-sm select-none"
-                  />
-
-                  {/* Foot impact dust alternating behind feet */}
-                  <motion.div
-                    key={runStep}
-                    initial={{ opacity: 0.7, scale: 0.6, x: 0 }}
-                    animate={{ opacity: 0, scale: 1.3, x: -30, y: -6 }}
-                    transition={{ duration: 0.28 }}
-                    className="absolute bottom-5 left-8 w-6 h-4 rounded-full bg-amber-100/75 blur-[2px]"
                   />
                 </motion.div>
               </motion.div>
             )}
 
-            {/* SCENE 2: Postman Trips and Falls on the Cobblestone Stones */}
+            {/* SCENE 2: Postman Trips and Falls on the Cobblestone Path */}
             {stage === 'tripping' && (
               <motion.div
-                initial={{ left: '38%', bottom: '10%', scale: 1.05 }}
-                animate={{ left: '46%', bottom: '7%', scale: 1.08 }}
-                transition={{ duration: 0.9, ease: 'easeOut' }}
-                className="absolute z-20 w-64 sm:w-80 md:w-92 select-none pointer-events-none"
+                initial={{ left: '39%', bottom: '13%', scale: 0.96 }}
+                animate={{ left: '43%', bottom: '10%', scale: 1.0 }}
+                transition={{ duration: 0.85, ease: 'easeOut' }}
+                style={{ transformOrigin: 'bottom center' }}
+                className="absolute z-20 w-56 sm:w-72 md:w-80 select-none pointer-events-none"
               >
-                {/* Fall contact shadow on ground */}
                 <motion.div
-                  initial={{ scale: 0.9, opacity: 0.5 }}
-                  animate={{ scale: 1.35, opacity: 0.7 }}
-                  transition={{ duration: 0.5 }}
-                  className="absolute bottom-2 left-8 w-44 h-6 bg-slate-950/40 rounded-full blur-[4px]"
+                  initial={{ scale: 0.9, opacity: 0.45 }}
+                  animate={{ scale: 1.25, opacity: 0.65 }}
+                  transition={{ duration: 0.45 }}
+                  className="absolute bottom-2 left-1/2 -translate-x-1/2 w-40 h-5 bg-slate-950/40 rounded-full blur-[4px]"
                 />
 
-                {/* Comedic trip and tumble motion */}
                 <motion.div
                   initial={{ rotate: 0, y: 0 }}
                   animate={{
-                    rotate: [0, -14, 18, 10],
-                    y: [0, -18, 14, 8],
+                    rotate: [0, -10, 14, 8],
+                    y: [0, -10, 10, 6],
                   }}
                   transition={{ duration: 0.85, ease: 'easeOut' }}
                   className="relative"
@@ -320,10 +314,9 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                     className="w-full h-auto drop-shadow-sm"
                   />
 
-                  {/* Impact dust and cartoon action lines */}
                   <motion.div
                     initial={{ scale: 0.4, opacity: 0 }}
-                    animate={{ scale: [0.4, 1.25, 0.95], opacity: [0, 0.85, 0] }}
+                    animate={{ scale: [0.4, 1.2, 0.9], opacity: [0, 0.85, 0] }}
                     transition={{ duration: 0.6 }}
                     className="absolute bottom-4 right-10 flex items-center gap-1 text-slate-800/80 font-mono text-xl"
                   >
@@ -334,14 +327,14 @@ export const ContactModal: React.FC<ContactModalProps> = ({
               </motion.div>
             )}
 
-            {/* SCENE 3: The Released Letter Flies Directly Toward Camera */}
+            {/* SCENE 3: The Released Letter Flies Out Clear of His Face Toward Camera */}
             {(stage === 'tripping' || stage === 'flying') && (
               <motion.div
                 initial={{
-                  left: '46%',
-                  bottom: '26%',
-                  scale: 0.35,
-                  rotate: -15,
+                  left: '58%',
+                  bottom: '34%',
+                  scale: 0.25,
+                  rotate: -14,
                   opacity: 1,
                 }}
                 animate={
@@ -356,9 +349,9 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                         opacity: 1,
                       }
                     : {
-                        left: '48%',
-                        bottom: '34%',
-                        scale: 0.65,
+                        left: '60%',
+                        bottom: '38%',
+                        scale: 0.48,
                         rotate: 8,
                       }
                 }

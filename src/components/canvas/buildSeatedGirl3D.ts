@@ -4,7 +4,8 @@ export interface SeatedGirlRig {
   girlFigure: THREE.Group;
   headGroup: THREE.Group;
   torsoMesh: THREE.Mesh;
-  updateBlink: (isBlinking: boolean) => void;
+  leftEyelid: THREE.Mesh;
+  rightEyelid: THREE.Mesh;
   hairStrands: { mesh: THREE.Mesh; baseRotZ: number; baseRotX: number; phase: number }[];
   interactiveMeshes: THREE.Object3D[];
 }
@@ -207,98 +208,120 @@ export function buildSeatedGirl3D(suitcaseHeight: number): SeatedGirlRig {
   neck.position.set(0, 0.68, -0.01);
   girlFigure.add(neck);
 
-  // --- 3. HEAD GROUP (EXACT PIXAR FACE WRAPPED ON 3D CURVED HEAD + 3D SWAYING BACK HAIR) ---
+  // --- 3. HEAD GROUP (360° SCULPTED FACE, BLINKING EYELIDS, SWAYING WAVY HAIR) ---
   const headGroup = new THREE.Group();
-  headGroup.position.set(0, 0.9, 0);
+  headGroup.position.set(0, 0.89, 0);
   girlFigure.add(headGroup);
 
-  // Inner 3D skull volume (gives solid 3D silhouette from all angles)
-  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.205, 32, 32), skinMat);
-  headMesh.scale.set(0.95, 1.02, 0.92);
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.215, 36, 36), skinMat);
+  headMesh.scale.set(0.96, 1.04, 0.94);
   headMesh.castShadow = true;
   headGroup.add(headMesh);
 
-  // CanvasTexture for her exact Pixar face + front hair with natural human eye blinking
-  const faceCanvas = document.createElement('canvas');
-  faceCanvas.width = 339;
-  faceCanvas.height = 244;
-  const faceCtx = faceCanvas.getContext('2d')!;
-  const faceTexture = new THREE.CanvasTexture(faceCanvas);
-  faceTexture.colorSpace = THREE.SRGBColorSpace;
-
-  const faceImg = new Image();
-  faceImg.src = '/assets/profile/girl_head_exact.png';
-  let faceImgLoaded = false;
-  let currentBlink = false;
-
-  const drawFace = (isBlinking: boolean) => {
-    if (!faceImgLoaded) return;
-    faceCtx.clearRect(0, 0, 339, 244);
-    faceCtx.drawImage(faceImg, 0, 0, 339, 244);
-
-    if (isBlinking) {
-      const drawEyelid = (cx: number, cy: number, rx: number, ry: number) => {
-        faceCtx.save();
-        const grad = faceCtx.createLinearGradient(cx, cy - ry, cx, cy + ry);
-        grad.addColorStop(0, '#eab896');
-        grad.addColorStop(0.65, '#fccfb2');
-        grad.addColorStop(1, '#f4bfa0');
-        faceCtx.fillStyle = grad;
-        faceCtx.beginPath();
-        faceCtx.ellipse(cx, cy + 2, rx + 2, ry + 2, 0, 0, Math.PI * 2);
-        faceCtx.fill();
-
-        faceCtx.strokeStyle = '#2b1810';
-        faceCtx.lineWidth = 4;
-        faceCtx.lineCap = 'round';
-        faceCtx.beginPath();
-        faceCtx.arc(cx, cy - 2, rx * 0.9, 0.18 * Math.PI, 0.82 * Math.PI);
-        faceCtx.stroke();
-        faceCtx.restore();
-      };
-      // Exact pixel coordinates of her eyes in girl_head_exact.png
-      drawEyelid(101, 138, 28, 22);
-      drawEyelid(217, 130, 28, 22);
-    }
-
-    faceTexture.needsUpdate = true;
-  };
-
-  faceImg.onload = () => {
-    faceImgLoaded = true;
-    drawFace(currentBlink);
-  };
-
-  // Curved 3D cylindrical-arc face shell wrapping around the front of the 3D head
-  const faceArcGeo = new THREE.CylinderGeometry(
-    0.26,
-    0.26,
-    0.45,
-    36,
-    1,
-    true,
-    -Math.PI * 0.42,
-    Math.PI * 0.84
-  );
-  const faceArcMat = new THREE.MeshBasicMaterial({
-    map: faceTexture,
-    transparent: true,
-    alphaTest: 0.08,
-    side: THREE.DoubleSide,
+  // Ears
+  [-0.198, 0.198].forEach((ex) => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.042, 14, 14), skinMat);
+    ear.scale.set(0.55, 1.0, 0.78);
+    ear.position.set(ex, -0.01, -0.01);
+    headGroup.add(ear);
   });
-  const faceArcMesh = new THREE.Mesh(faceArcGeo, faceArcMat);
-  faceArcMesh.position.set(0, 0.03, -0.02);
-  headGroup.add(faceArcMesh);
 
-  // --- 4. REALISTIC 3D BACK & SIDE WAVY HAIR (SOLID 360° VOLUME + BREEZE SWAY) ---
+  // Expressive Eyes + Rotating Skin Eyelids for realistic human blinking
+  const eyelids: THREE.Mesh[] = [];
+  [-0.074, 0.074].forEach((ex) => {
+    const eyeSocket = new THREE.Group();
+    eyeSocket.position.set(ex, 0.02, 0.172);
+
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.044, 18, 18), eyeWhiteMat);
+    sclera.scale.set(1.0, 1.12, 0.65);
+    eyeSocket.add(sclera);
+
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.03, 18, 18), irisMat);
+    iris.scale.set(1.0, 1.08, 0.65);
+    iris.position.set(0, 0, 0.015);
+    eyeSocket.add(iris);
+
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.016, 14, 14), pupilMat);
+    pupil.scale.set(1, 1, 0.6);
+    pupil.position.set(0, 0, 0.028);
+    eyeSocket.add(pupil);
+
+    // Primary & secondary catchlights for Pixar life-like sparkle
+    const glint1 = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 10, 10), eyeWhiteMat);
+    glint1.position.set(0.011, 0.013, 0.036);
+    eyeSocket.add(glint1);
+
+    const glint2 = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 8, 8), eyeWhiteMat);
+    glint2.position.set(-0.008, -0.009, 0.036);
+    eyeSocket.add(glint2);
+
+    // Upper Eyelid Cap (rotates forward & down to cover the eye cleanly when blinking!)
+    const eyelidGeo = new THREE.SphereGeometry(0.048, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.52);
+    const eyelid = new THREE.Mesh(eyelidGeo, eyelidMat);
+    eyelid.scale.set(1.02, 1.12, 0.72);
+    // Resting open: tilted back behind upper brow; Blinking: rotates forward (+1.45 rad)
+    eyelid.rotation.x = -0.35;
+    eyeSocket.add(eyelid);
+    eyelids.push(eyelid);
+
+    headGroup.add(eyeSocket);
+
+    // Curved Eyebrow above eye
+    const browCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(ex - 0.032, 0.075, 0.178),
+      new THREE.Vector3(ex, 0.088, 0.186),
+      new THREE.Vector3(ex + 0.032, 0.075, 0.178),
+    ]);
+    const brow = new THREE.Mesh(new THREE.TubeGeometry(browCurve, 10, 0.008, 8, false), hairMat);
+    headGroup.add(brow);
+  });
+
+  // Cute Nose, Rosy Blush & Warm Curved Smile
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 14, 14), skinMat);
+  nose.scale.set(1.05, 0.85, 1.0);
+  nose.position.set(0, -0.022, 0.205);
+  headGroup.add(nose);
+
+  [-0.115, 0.115].forEach((cx) => {
+    const blush = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 12), blushMat);
+    blush.scale.set(1.25, 0.65, 0.45);
+    blush.position.set(cx, -0.042, 0.168);
+    headGroup.add(blush);
+  });
+
+  const smileCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.048, -0.068, 0.182),
+    new THREE.Vector3(-0.02, -0.084, 0.195),
+    new THREE.Vector3(0.02, -0.084, 0.195),
+    new THREE.Vector3(0.048, -0.068, 0.182),
+  ]);
+  const smileMesh = new THREE.Mesh(new THREE.TubeGeometry(smileCurve, 14, 0.009, 8, false), lipMat);
+  headGroup.add(smileMesh);
+
+  // --- 4. REALISTIC 3D WAVY HAIR (CROWN + PARTED BANGS + SWAYING TUBE STRANDS) ---
+  // Back/Top Hair Cap (never encroaches on face!)
   const hairCap = new THREE.Mesh(
-    new THREE.SphereGeometry(0.225, 32, 28, 0, Math.PI * 2, 0, Math.PI * 0.65),
+    new THREE.SphereGeometry(0.228, 32, 28, 0, Math.PI * 2, 0, Math.PI * 0.62),
     hairMat
   );
-  hairCap.rotation.x = -0.45;
-  hairCap.position.set(0, 0.02, -0.03);
+  hairCap.rotation.x = -0.38;
+  hairCap.position.set(0, 0.02, -0.02);
   headGroup.add(hairCap);
 
+  // Side-parted swept bangs framing forehead cleanly
+  [-1, 1].forEach((side) => {
+    const bangCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(side * 0.015, 0.195, 0.11),
+      new THREE.Vector3(side * 0.11, 0.17, 0.125),
+      new THREE.Vector3(side * 0.19, 0.08, 0.075),
+      new THREE.Vector3(side * 0.21, -0.02, 0.01),
+    ]);
+    const bang = new THREE.Mesh(new THREE.TubeGeometry(bangCurve, 16, 0.055, 12, false), hairMat);
+    bang.scale.set(1, 0.85, 0.9);
+    headGroup.add(bang);
+  });
+
+  // 14 Individual Wavy 3D Hair Strands cascading down back & shoulders (sway gently in wind!)
   const hairStrands: { mesh: THREE.Mesh; baseRotZ: number; baseRotX: number; phase: number }[] = [];
   const strandAngles = [-2.6, -2.25, -1.9, -1.55, -1.2, -0.85, -0.5, 0.5, 0.85, 1.2, 1.55, 1.9, 2.25, 2.6];
 
@@ -307,7 +330,7 @@ export function buildSeatedGirl3D(suitcaseHeight: number): SeatedGirlRig {
     const radius = isBack ? 0.175 : 0.185;
     const sx = Math.sin(ang) * radius;
     const sz = -Math.cos(ang) * radius - 0.03;
-    const length = isBack ? 0.46 : 0.36;
+    const length = isBack ? 0.46 : 0.38;
 
     const waveCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0, 0),
@@ -338,13 +361,9 @@ export function buildSeatedGirl3D(suitcaseHeight: number): SeatedGirlRig {
     girlFigure,
     headGroup,
     torsoMesh,
-    updateBlink: (isBlinking: boolean) => {
-      if (currentBlink !== isBlinking) {
-        currentBlink = isBlinking;
-        drawFace(isBlinking);
-      }
-    },
+    leftEyelid: eyelids[0],
+    rightEyelid: eyelids[1],
     hairStrands,
-    interactiveMeshes: [torsoMesh, headMesh, faceArcMesh, hips],
+    interactiveMeshes: [torsoMesh, headMesh, hips],
   };
 }
