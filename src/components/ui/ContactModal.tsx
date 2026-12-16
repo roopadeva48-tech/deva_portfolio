@@ -228,7 +228,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                     setStage('revealed');
                     setHasPlayedOnce(true);
                   }}
-                  className="w-full h-full object-cover scale-[1.13] pointer-events-none select-none"
+                  className="w-full h-full object-cover scale-[1.18] pointer-events-none select-none"
                 />
               </motion.div>
             )}
