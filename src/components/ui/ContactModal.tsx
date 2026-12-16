@@ -196,63 +196,74 @@ export const ContactModal: React.FC<ContactModalProps> = ({
         </header>
 
         {/* ========================================================
-            2. POSTMAN VIDEO STORY -> SEAMLESS TRANSITION TO CONTACT PAGE
+            2. POSTMAN VIDEO STORY -> SEAMLESS LETTER REVEAL FLOW
            ======================================================== */}
-        {stage !== 'revealed' && (
-          <motion.div
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.45 }}
-            className="relative flex-1 w-full h-[calc(100vh-64px)] overflow-hidden bg-[#e0f2fe]"
-          >
-            <video
-              ref={videoRef}
-              src="/assets/postman/postman_walk.mp4"
-              autoPlay
-              muted
-              playsInline
-              onLoadedMetadata={(e) => {
-                e.currentTarget.playbackRate = 1.35;
-              }}
-              onPlay={(e) => {
-                e.currentTarget.playbackRate = 1.35;
-              }}
-              onEnded={() => {
-                clearTimers();
-                sound.playChime();
-                setStage('revealed');
-                setHasPlayedOnce(true);
-              }}
-              className="w-full h-full object-cover"
-            />
-          </motion.div>
-        )}
+        <div className="relative flex-1 w-full h-[calc(100vh-64px)] overflow-hidden">
+          <AnimatePresence mode="sync">
+            {stage !== 'revealed' && (
+              <motion.div
+                key="postman-video-stage"
+                initial={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 1.1 }}
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                className="absolute inset-0 z-20 w-full h-full overflow-hidden bg-[#e0f2fe]"
+              >
+                <video
+                  ref={videoRef}
+                  src="/assets/postman/postman_walk.mp4"
+                  autoPlay
+                  muted
+                  playsInline
+                  disablePictureInPicture
+                  controlsList="nodownload noplaybackrate noremoteplayback"
+                  onLoadedMetadata={(e) => {
+                    e.currentTarget.playbackRate = 1.35;
+                  }}
+                  onPlay={(e) => {
+                    e.currentTarget.playbackRate = 1.35;
+                  }}
+                  onEnded={() => {
+                    clearTimers();
+                    sound.playChime();
+                    setStage('revealed');
+                    setHasPlayedOnce(true);
+                  }}
+                  className="w-full h-full object-cover scale-[1.13] pointer-events-none select-none"
+                />
+              </motion.div>
+            )}
 
-        {/* ========================================================
-            3. SCENE 6, 7 & 8: REAL AUTHENTIC POSTCARD DESIGN
-               - Open envelope crown behind top
-               - Vintage Post Card header & Union Postale Universelle
-               - Iconic Divided Back layout (Message on left, Address on right)
-               - Perforated scalloped postage stamp with orbital artwork
-               - Circular rubber postmark with wavy ink cancellation lines
-               - "PAR AVION ✈ AIR MAIL" vintage ink stamp
-               - Ruled postcard handwriting & address lines
-               - Sitting Postman with floating love heart
-           ======================================================== */}
-        {stage === 'revealed' && (
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="relative flex-1 w-full overflow-y-auto"
-          >
-            {/* Crystal-clear full-bleed background illustration with ZERO frosted glass wash or dividing seams */}
-            <div
-              className="fixed inset-0 bg-cover bg-center pointer-events-none z-0"
-              style={{ backgroundImage: 'url(/assets/postman/postman_garden_bg.jpg)' }}
-            />
+            {/* ========================================================
+                3. SCENE 6, 7 & 8: REAL AUTHENTIC POSTCARD DESIGN
+               ======================================================== */}
+            {stage === 'revealed' && (
+              <motion.div
+                key="contact-postcard-stage"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.55, ease: 'easeOut' }}
+                className="relative z-10 w-full h-full overflow-y-auto"
+              >
+                {/* Crystal-clear full-bleed background illustration */}
+                <div
+                  className="fixed inset-0 bg-cover bg-center pointer-events-none z-0"
+                  style={{ backgroundImage: 'url(/assets/postman/postman_garden_bg.jpg)' }}
+                />
 
-            <div className="relative z-10 w-full max-w-6xl mx-auto px-3 sm:px-6 md:px-8 pt-10 sm:pt-14 pb-8 sm:pb-12 flex flex-col items-center">
+                {/* Warm golden reveal glow as the letter emerges from the opened envelope */}
+                <motion.div
+                  initial={{ opacity: 0.75, scale: 0.75 }}
+                  animate={{ opacity: 0, scale: 1.45 }}
+                  transition={{ duration: 0.95, ease: 'easeOut' }}
+                  className="fixed inset-0 pointer-events-none z-10 bg-[radial-gradient(circle_at_center,rgba(254,240,138,0.65)_0%,rgba(254,243,199,0.2)_45%,transparent_75%)]"
+                />
+
+                <motion.div
+                  initial={{ opacity: 0, y: 72, scale: 0.88 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative z-10 w-full max-w-6xl mx-auto px-3 sm:px-6 md:px-8 pt-10 sm:pt-14 pb-8 sm:pb-12 flex flex-col items-center"
+                >
               {/* REAL AUTHENTIC POSTCARD CONTAINER (With Open Envelope Flap Crown) */}
               <div
                 id="contact-postcard-form"
@@ -604,9 +615,11 @@ export const ContactModal: React.FC<ContactModalProps> = ({
                 <span>·</span>
                 <span>devaroopa portfolio</span>
               </div>
-            </div>
-          </motion.div>
-        )}
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </motion.div>
     </AnimatePresence>
   );
