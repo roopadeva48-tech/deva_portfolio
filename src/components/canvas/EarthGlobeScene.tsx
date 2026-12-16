@@ -822,10 +822,10 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
       opacity: 0.92,
     });
 
-const getMobileCloudScale = (width: number, height: number): number => {
-  const isMobileViewport = width < 768 || width / Math.max(1, height) < 0.85;
-  return isMobileViewport ? 0.55 : 1.0;
-};
+    const getMobileCloudScale = (width: number, height: number): number => {
+      const isMobileViewport = width < 768 || width / Math.max(1, height) < 0.85;
+      return isMobileViewport ? 0.55 : 1.0;
+    };
 
     const initialCloudScale = getMobileCloudScale(width, height);
     for (let c = 0; c < 12; c++) {
