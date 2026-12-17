@@ -98,7 +98,7 @@ function createSketchWoodFloorTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-// Procedural sketch door plaque texture
+
 function createSketchPlaqueTexture(text: string): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
