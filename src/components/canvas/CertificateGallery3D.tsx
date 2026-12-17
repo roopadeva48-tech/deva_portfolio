@@ -38,7 +38,6 @@ function createSketchWoodFloorTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#f3f2ee';
   ctx.fillRect(0, 0, 1024, 1024);
 
-  // Subtle wood tint variation across planks
   const numPlanks = 8;
   const plankWidth = 1024 / numPlanks;
 
