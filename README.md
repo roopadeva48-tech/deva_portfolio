@@ -125,9 +125,6 @@ The production server serves the compiled `dist` directory and supports client-s
 | `npm run lint` | Run TypeScript type checking |
 | `npm run clean` | Remove generated build and server output |
 
-## 🧭 Navigation Behavior
-
-The portfolio supports direct URLs and browser history navigation. For example, visiting `/certificates/award-name` opens the 3D gallery on that certificate, while `/profile` can open the profile showcase directly.
 
 ## 🤝 Contributing
 
@@ -145,6 +142,3 @@ Contributions are welcome.
 - Portfolio: [deva-portfolio-tht6-three.vercel.app](https://deva-portfolio-tht6-three.vercel.app)
 - GitHub: [@roopadeva48-tech](https://github.com/roopadeva48-tech)
 
-## 📄 License
-
-This project does not currently include a license file. All rights are reserved unless a license is added in the future.
