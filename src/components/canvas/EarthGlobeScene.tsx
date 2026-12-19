@@ -1015,9 +1015,11 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
           globeRoot.scale.setScalar(1.0);
           onIntroZoomCompleteRef.current?.();
         }
-      } else if (introPhaseRef.current === 'ready' && globeRoot && globeRoot.scale.x < 0.999) {
-        // Guarantee full size when ready state is reached
-        globeRoot.scale.setScalar(1.0);
+      } else if (introPhaseRef.current === 'ready' && globeRoot) {
+        // Guarantee full size and mark intro finished when ready state is reached
+        if (globeRoot.scale.x < 0.999) {
+          globeRoot.scale.setScalar(1.0);
+        }
         introFinishedRef.current = true;
       }
 
@@ -1047,7 +1049,13 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
       }
 
       // Auto rotation
-      if (isAutoRotateRef.current && !isDraggingRef.current && !selectedLandmark && globeRoot && introFinishedRef.current) {
+      if (
+        isAutoRotateRef.current &&
+        !isDraggingRef.current &&
+        !selectedLandmarkRef.current &&
+        globeRoot &&
+        (introFinishedRef.current || introPhaseRef.current === 'ready')
+      ) {
         globeRoot.rotation.y += 0.003;
       }
 
