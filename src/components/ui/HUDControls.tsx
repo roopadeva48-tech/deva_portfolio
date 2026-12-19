@@ -83,11 +83,10 @@ export const HUDControls: React.FC<HUDControlsProps> = ({
               onToggleAutoRotate();
             }}
             title="Toggle Auto-Spin"
-            className={`p-2 sm:px-3 text-xs font-medium rounded-xl border shadow-sm transition-all flex items-center gap-1.5 ${
-              isAutoRotate
-                ? 'bg-teal-50 text-teal-900 border-teal-300'
-                : 'bg-white/90 hover:bg-white text-slate-700 border-white/80'
-            }`}
+            className={`p-2 sm:px-3 text-xs font-medium rounded-xl border shadow-sm transition-all flex items-center gap-1.5 ${isAutoRotate
+              ? 'bg-teal-50 text-teal-900 border-teal-300'
+              : 'bg-white/90 hover:bg-white text-slate-700 border-white/80'
+              }`}
           >
             <span className={isAutoRotate ? 'animate-spin' : ''}>🔄</span>
             <span className="hidden md:inline">Spin</span>
@@ -163,31 +162,30 @@ export const HUDControls: React.FC<HUDControlsProps> = ({
           {landmarks
             .filter((landmark) => landmark.id !== 'crane')
             .map((landmark) => {
-            const isSelected = selectedLandmark?.id === landmark.id;
-            return (
-              <button
-                key={landmark.id}
-                onClick={() => {
-                  sound.playClick();
-                  onSelectLandmark(landmark);
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${
-                  isSelected
+              const isSelected = selectedLandmark?.id === landmark.id;
+              return (
+                <button
+                  key={landmark.id}
+                  onClick={() => {
+                    sound.playClick();
+                    onSelectLandmark(landmark);
+                  }}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${isSelected
                     ? 'bg-white text-slate-900 shadow-md scale-105'
                     : 'text-slate-300 hover:text-white hover:bg-white/10'
-                }`}
-              >
-                <span>{getIconForLandmark(landmark.id)}</span>
-                <span className="hidden sm:inline">
-                  {landmark.id === 'girl_me'
-                    ? 'devaroopa (Me)'
-                    : landmark.id === 'cozy_house'
-                    ? 'Certificates'
-                    : landmark.name.split(' ')[0]}
-                </span>
-              </button>
-            );
-          })}
+                    }`}
+                >
+                  <span>{getIconForLandmark(landmark.id)}</span>
+                  <span className="hidden sm:inline">
+                    {landmark.id === 'girl_me'
+                      ? 'devaroopa (Me)'
+                      : landmark.id === 'cozy_house'
+                        ? 'Certificates'
+                        : landmark.name.split(' ')[0]}
+                  </span>
+                </button>
+              );
+            })}
 
           <div className="h-4 w-[1px] bg-white/20 mx-1 hidden sm:block" />
 

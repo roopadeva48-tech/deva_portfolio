@@ -440,7 +440,7 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
         {/* ========================================================
             NAVBAR (Glassmorphic Aerospace Navigation)
            ======================================================== */}
-        <header className="sticky top-0 inset-x-0 z-40 bg-sky-950/75 backdrop-blur-md border-b-2 border-white/20 transition-all px-4 sm:px-8 py-3.5 flex items-center justify-between w-full text-white shadow-md">
+        <header className="sticky top-0 inset-x-0 z-40 bg-sky-950/75 backdrop-blur-md transition-all px-4 sm:px-8 py-3.5 flex items-center justify-between w-full text-white shadow-md">
           {/* Far-Left: Back to 3D Globe */}
           <div className="flex items-center gap-2">
             <button
@@ -692,7 +692,7 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
 
               {/* Story & Cards RIGHT */}
               <div className="lg:col-span-7 space-y-6">
-                <div className="space-y-4 font-doodle-body text-lg text-white drop-shadow-sm leading-relaxed bg-sky-950/50 p-6 rounded-3xl border border-sky-400/30 backdrop-blur-xs">
+                <div className="space-y-4 font-doodle-body text-lg text-white drop-shadow-sm leading-relaxed bg-sky-950/50 p-6 rounded-3xl backdrop-blur-xs">
                   <p className="text-xl font-bold leading-snug text-cyan-100">
                     {profile.bio}
                   </p>
@@ -1057,7 +1057,7 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
         {/* ========================================================
             FOOTER (Cosmic Night Horizon)
            ======================================================== */}
-        <footer className="mt-20 bg-sky-950 text-white border-t-2 border-sky-400/30 py-8 px-4 text-center">
+        <footer className="mt-20 bg-sky-950 text-white py-8 px-4 text-center">
           <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="font-doodle-heading text-2xl font-black flex items-baseline">
               <span>Deva</span>

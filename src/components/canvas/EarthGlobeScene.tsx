@@ -695,49 +695,21 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
     counterWeight.castShadow = true;
     craneRoot.add(counterWeight);
 
-    // --- 9. RETRO ROCKET WITH CIRCLING WHITE SMOKE TRAIL ---
-    const rocketRoot = new THREE.Group();
-    scene.add(rocketRoot);
-    rocketGroupRef.current = rocketRoot;
-
-    const rocketBody = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.08, 0.12, 0.48, 16),
-      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2, metalness: 0.3 })
-    );
-    rocketBody.rotation.z = Math.PI / 2;
-    rocketRoot.add(rocketBody);
-
-    const nose = new THREE.Mesh(
-      new THREE.ConeGeometry(0.08, 0.24, 16),
-      new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.3 })
-    );
-    nose.rotation.z = -Math.PI / 2;
-    nose.position.set(0.36, 0, 0);
-    rocketRoot.add(nose);
-
-    const finMat = new THREE.MeshStandardMaterial({ color: 0xef4444 });
-    [-0.14, 0.14].forEach((fy) => {
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.02, 0.18), finMat);
-      fin.position.set(-0.2, fy, 0);
-      rocketRoot.add(fin);
-    });
-
-    interactiveObjectsRef.current.push({ object: rocketBody, landmarkId: 'rocket' });
-    interactiveObjectsRef.current.push({ object: nose, landmarkId: 'rocket' });
-
-    // Continuous Smoke Ring Torus circling the globe (as in the reference image!)
-    const smokeGeo = new THREE.TorusGeometry(globeRadius * 1.38, 0.07, 16, 100);
+    // --- 9. WHITE ORBITAL RING CIRCLING THE GLOBE ---
+    const smokeGeo = new THREE.TorusGeometry(globeRadius * 1.32, 0.048, 20, 120);
     const smokeMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
-      roughness: 0.9,
+      roughness: 0.25,
+      metalness: 0.05,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.98,
     });
     const smokeTrail = new THREE.Mesh(smokeGeo, smokeMat);
-    smokeTrail.rotation.x = Math.PI / 3;
-    smokeTrail.rotation.y = Math.PI / 6;
+    smokeTrail.rotation.set(Math.PI / 2.7, 0.22, -0.48);
     globeRoot.add(smokeTrail);
     smokeTrailRef.current = smokeTrail;
+
+    interactiveObjectsRef.current.push({ object: smokeTrail, landmarkId: 'rocket' });
 
     // --- 10. HOT AIR BALLOONS (IDENTICAL TO REFERENCE IMAGE) ---
     const balloonsGroup = new THREE.Group();
@@ -1085,21 +1057,6 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
         globeRoot.rotation.x += mouseVelocityRef.current.y;
         mouseVelocityRef.current.x *= 0.92;
         mouseVelocityRef.current.y *= 0.92;
-      }
-
-      // Rocket orbit
-      if (rocketRoot) {
-        const rAngle = elapsedTime * 0.8;
-        const rRadius = globeRadius * 1.38;
-        const rx = Math.cos(rAngle) * rRadius;
-        const ry = Math.sin(rAngle * 0.9) * 0.7;
-        const rz = Math.sin(rAngle) * rRadius;
-        rocketRoot.position.set(rx, ry, rz);
-
-        const nextRx = Math.cos(rAngle + 0.05) * rRadius;
-        const nextRy = Math.sin((rAngle + 0.05) * 0.9) * 0.7;
-        const nextRz = Math.sin(rAngle + 0.05) * rRadius;
-        rocketRoot.lookAt(nextRx, nextRy, nextRz);
       }
 
       // Girl breathing, head look left/right + nod, natural human eyelid blink, and swaying 3D hair
