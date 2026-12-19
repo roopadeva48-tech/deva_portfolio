@@ -649,13 +649,6 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
                 >
                   <span>🚀 Launch Auto-Scroll Tour</span>
                 </button>
-                <button
-                  onClick={() => scrollToSection('intro-statement')}
-                  className="px-5 py-3 bg-white/95 hover:bg-white text-slate-900 rounded-2xl text-base font-bold cursor-pointer flex items-center gap-2 border-2 border-slate-900 shadow-[3px_3px_0px_0px_#0284c7] transition-all hover:-translate-y-1"
-                >
-                  <span>Explore on My Own</span>
-                  <span>↓</span>
-                </button>
               </div>
             </div>
           </section>
