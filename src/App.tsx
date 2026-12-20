@@ -5,6 +5,7 @@ import { AnimaticLoader } from './components/ui/AnimaticLoader';
 import { IntroHeroOverlay } from './components/ui/IntroHeroOverlay';
 import { ProfileShowcase } from './components/ui/ProfileShowcase';
 import { LandmarkModal } from './components/ui/LandmarkModal';
+import { ProjectsElevatorExperience } from './components/ui/ProjectsElevatorExperience';
 import { ContactModal } from './components/ui/ContactModal';
 import { HUDControls } from './components/ui/HUDControls';
 import { AIChatbot } from './components/ui/AIChatbot';
@@ -77,6 +78,7 @@ export default function App() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isCertGalleryOpen, setIsCertGalleryOpen] = useState(false);
   const [activeCertId, setActiveCertId] = useState<string | null>(null);
+  const [isProjectsOpen, setIsProjectsOpen] = useState(false);
   const [isLandmarkModalOpen, setIsLandmarkModalOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
 
@@ -147,6 +149,7 @@ export default function App() {
         setIsProfileOpen(false);
         setIsCertGalleryOpen(false);
         setActiveCertId(null);
+        setIsProjectsOpen(false);
         setIsLandmarkModalOpen(false);
         setIsContactOpen(false);
         setSelectedLandmark(null);
@@ -154,6 +157,7 @@ export default function App() {
         setIsProfileOpen(true);
         setIsCertGalleryOpen(false);
         setActiveCertId(null);
+        setIsProjectsOpen(false);
         setIsLandmarkModalOpen(false);
         setIsContactOpen(false);
         const girl = landmarks.find((l) => l.id === 'girl_me') || fallbackLandmarks[0];
@@ -163,6 +167,7 @@ export default function App() {
         setIsCertGalleryOpen(true);
         setActiveCertId(route.id || null);
         setIsProfileOpen(false);
+        setIsProjectsOpen(false);
         setIsLandmarkModalOpen(false);
         setIsContactOpen(false);
         const house = landmarks.find((l) => l.id === 'cozy_house') || fallbackLandmarks[1];
@@ -171,7 +176,8 @@ export default function App() {
       } else if (route.type === 'projects') {
         const sky = landmarks.find((l) => l.id === 'skyscrapers') || fallbackLandmarks[2];
         setSelectedLandmark(sky);
-        setIsLandmarkModalOpen(true);
+        setIsProjectsOpen(true);
+        setIsLandmarkModalOpen(false);
         setIsProfileOpen(false);
         setIsCertGalleryOpen(false);
         setActiveCertId(null);
@@ -180,6 +186,7 @@ export default function App() {
       } else if (route.type === 'landmark') {
         const lmk = landmarks.find((l) => l.id === route.id) || null;
         setSelectedLandmark(lmk);
+        setIsProjectsOpen(false);
         setIsLandmarkModalOpen(true);
         setIsProfileOpen(false);
         setIsCertGalleryOpen(false);
@@ -193,6 +200,7 @@ export default function App() {
         setIsProfileOpen(false);
         setIsCertGalleryOpen(false);
         setActiveCertId(null);
+        setIsProjectsOpen(false);
         setIsLandmarkModalOpen(false);
         setShowIntroHero(false);
       }
@@ -389,7 +397,7 @@ export default function App() {
         onIntroZoomComplete={handleIntroZoomComplete}
         onResetView={handleResetView}
         zoomFovOffset={zoomFovOffset}
-        isPaused={isProfileOpen || isCertGalleryOpen || isLandmarkModalOpen || isContactOpen}
+        isPaused={isProfileOpen || isCertGalleryOpen || isProjectsOpen || isLandmarkModalOpen || isContactOpen}
       />
 
       {/* 3. Title / Hero Intro Overlay with the "BEGIN" button */}
@@ -444,7 +452,15 @@ export default function App() {
         onRoomChange={handleCertRoomChange}
       />
 
-      {/* 7. Detail Modal for other landmarks (Skyscrapers, Rocket, Crane) */}
+      {/* 7. Interactive Elevator Projects Experience (Skyscrapers) */}
+      <ProjectsElevatorExperience
+        isOpen={isProjectsOpen}
+        projects={projects}
+        onClose={navigateBack}
+        onOpenContact={() => navigateTo('/contact')}
+      />
+
+      {/* 8. Detail Modal for other landmarks (Rocket, Crane) */}
       <LandmarkModal
         landmark={selectedLandmark}
         isOpen={isLandmarkModalOpen}
