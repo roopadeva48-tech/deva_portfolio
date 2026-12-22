@@ -18,12 +18,12 @@ const PRESS_START_TIME = 2.55;
 const DOOR_OPEN_TIME = 7.65;
 const FLOOR_ARRIVE_TIME = 8.85;
 
-// Direct clickable hotspot coordinates over the elevator panel at 2.4s (16:9 frame)
+// Direct clickable hotspot coordinates over the elevator panel at 2.4s (locked to 16:9 video frame)
 const PANEL_HOTSPOTS: { floor: FloorId; label: string; top: string; left: string }[] = [
   { floor: '3', label: 'Floor 3 — Project 3', top: '38%', left: '79.2%' },
-  { floor: '2', label: 'Floor 2 — Project 2', top: '46%', left: '79.2%' },
-  { floor: '1', label: 'Floor 1 — Project 1', top: '54%', left: '79.2%' },
-  { floor: 'G', label: 'Ground Floor (G)', top: '54%', left: '73.8%' },
+  { floor: '2', label: 'Floor 2 — Project 2', top: '45.8%', left: '79.2%' },
+  { floor: '1', label: 'Floor 1 — Project 1', top: '53.8%', left: '79.2%' },
+  { floor: 'G', label: 'Ground Floor (G)', top: '53.8%', left: '74%' },
 ];
 
 export const ProjectsElevatorExperience: React.FC<ProjectsElevatorExperienceProps> = ({
@@ -174,7 +174,7 @@ export const ProjectsElevatorExperience: React.FC<ProjectsElevatorExperienceProp
           }
           setIsFadingToDoors(false);
         }, 280);
-      }, 950);
+      }, 1050);
     },
     [clearTransitionTimers]
   );
@@ -202,17 +202,96 @@ export const ProjectsElevatorExperience: React.FC<ProjectsElevatorExperienceProp
         transition={{ duration: 0.35 }}
         className="fixed inset-0 z-40 bg-slate-950 overflow-hidden select-none"
       >
-        {/* Seamless Full-Bleed Interactive Elevator Scene (No video player UI) */}
-        <video
-          ref={videoRef}
-          src="/assets/projects/elevator_scene.mp4"
-          muted
-          playsInline
-          preload="auto"
-          disablePictureInPicture
-          controlsList="nodownload noplaybackrate noremoteplayback"
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-        />
+        {/* Seamless Full-Bleed 16:9 Stage (Keeps video & button hotspots locked 1:1 on all aspect ratios) */}
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+          style={{
+            width: 'max(100vw, calc(100vh * 16 / 9))',
+            height: 'max(100vh, calc(100vw * 9 / 16))',
+          }}
+        >
+          <video
+            ref={videoRef}
+            src="/assets/projects/elevator_scene.mp4"
+            muted
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            controlsList="nodownload noplaybackrate noremoteplayback"
+            className="w-full h-full object-fill pointer-events-none"
+          />
+
+          {/* Direct Clickable Hotspots Over the Physical Elevator Buttons */}
+          {(stage === 'panel' || (stage === 'riding' && pressedButton !== null && pressedButton !== '1' && !isFadingToDoors)) && (
+            <div className="absolute inset-0 z-10 pointer-events-none">
+              {PANEL_HOTSPOTS.map((spot) => {
+                const isPressed = pressedButton === spot.floor;
+                const showAnimatedHand =
+                  isPressed && stage === 'riding' && (spot.floor === '2' || spot.floor === '3');
+
+                return (
+                  <div
+                    key={spot.floor}
+                    style={{ top: spot.top, left: spot.left }}
+                    className="absolute -translate-x-1/2 -translate-y-1/2 w-[3.6%] aspect-square flex items-center justify-center"
+                  >
+                    <button
+                      onClick={() => {
+                        if (stage === 'panel') handleSelectFloor(spot.floor);
+                      }}
+                      title={spot.label}
+                      className={`${
+                        stage === 'panel' ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
+                      } w-full h-full rounded-full transition-all duration-200 flex items-center justify-center group`}
+                    >
+                      <span className="sr-only">{spot.label}</span>
+                      {/* Subtle natural metallic button illumination (no harsh UI circles) */}
+                      <span
+                        className={`w-[78%] h-[78%] rounded-full transition-all duration-300 ${
+                          isPressed
+                            ? 'delay-300 bg-amber-100/25 border border-amber-100/90 shadow-[0_0_16px_4px_rgba(255,228,158,0.9),inset_0_0_8px_rgba(255,244,210,0.85)]'
+                            : 'bg-transparent group-hover:bg-amber-100/15 group-hover:shadow-[0_0_12px_2px_rgba(255,232,175,0.45)]'
+                        }`}
+                      />
+                    </button>
+
+                    {/* Real 3D-styled hand reaching in to press button 2 or 3 */}
+                    {showAnimatedHand && (
+                      <motion.div
+                        initial={{ x: '60%', y: '45%', opacity: 0, scale: 1.05 }}
+                        animate={{
+                          x: ['60%', '0%', '-1%', '0%'],
+                          y: ['45%', '0%', '1%', '0%'],
+                          opacity: [0, 1, 1, 1],
+                          scale: [1.05, 1, 0.96, 0.98],
+                        }}
+                        transition={{
+                          duration: 0.75,
+                          times: [0, 0.48, 0.76, 1],
+                          ease: 'easeOut',
+                        }}
+                        className="pointer-events-none absolute top-1/2 left-1/2 z-20 w-[21vw] min-w-[200px] max-w-[360px]"
+                        style={{
+                          transformOrigin: '1.1% 6.5%',
+                        }}
+                      >
+                        <img
+                          src="/assets/projects/elevator_hand.png"
+                          alt=""
+                          draggable={false}
+                          className="w-full h-auto block select-none drop-shadow-[0_14px_22px_rgba(0,0,0,0.52)]"
+                          style={{
+                            transform: 'translate(-1.1%, -6.5%)',
+                          }}
+                        />
+                      </motion.div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
         {/* Subtle atmospheric vignette */}
         <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-slate-950/55 via-transparent to-slate-950/45" />
@@ -246,125 +325,6 @@ export const ProjectsElevatorExperience: React.FC<ProjectsElevatorExperienceProp
             </span>
           </div>
         </div>
-
-        {/* Direct Clickable Hotspots Over the Physical Elevator Buttons (Desktop 16:9 alignment) */}
-        {(stage === 'panel' || (stage === 'riding' && pressedButton !== null && pressedButton !== '1' && !isFadingToDoors)) && (
-          <div className="hidden md:block absolute inset-0 z-10 pointer-events-none">
-            {PANEL_HOTSPOTS.map((spot) => {
-              const isPressed = pressedButton === spot.floor;
-              const showAnimatedHand =
-                isPressed && stage === 'riding' && (spot.floor === '2' || spot.floor === '3');
-
-              return (
-                <div
-                  key={spot.floor}
-                  style={{ top: spot.top, left: spot.left }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2"
-                >
-                  <button
-                    onClick={() => {
-                      if (stage === 'panel') handleSelectFloor(spot.floor);
-                    }}
-                    title={spot.label}
-                    className={`${stage === 'panel' ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'} w-12 h-12 rounded-full transition-all flex items-center justify-center ${isPressed
-                      ? 'ring-4 ring-amber-400 bg-amber-400/45 scale-95 shadow-[0_0_28px_rgba(251,191,36,0.95)]'
-                      : 'hover:ring-2 hover:ring-cyan-300/90 hover:bg-cyan-300/20 hover:scale-110'
-                      }`}
-                  >
-                    <span className="sr-only">{spot.label}</span>
-                  </button>
-
-                  {/* Animated 3D-styled hand reaching in to press button 2 or 3 */}
-                  {showAnimatedHand && (
-                    <motion.div
-                      initial={{ x: 115, y: 78, opacity: 0, scale: 1.06 }}
-                      animate={{
-                        x: [115, 0, -2, 0],
-                        y: [78, 0, 2, 0],
-                        opacity: [0, 1, 1, 1],
-                        scale: [1.06, 1, 0.92, 0.96],
-                      }}
-                      transition={{
-                        duration: 0.72,
-                        times: [0, 0.5, 0.78, 1],
-                        ease: 'easeOut',
-                      }}
-                      className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-[14px] -translate-y-[14px] w-44 h-36 z-20 drop-shadow-[0_14px_20px_rgba(0,0,0,0.5)]"
-                    >
-                      <svg
-                        viewBox="0 0 180 140"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="w-full h-full"
-                      >
-                        <defs>
-                          <linearGradient id="handSkin" x1="14" y1="14" x2="145" y2="115" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stopColor="#fbd3b6" />
-                            <stop offset="55%" stopColor="#f0b48d" />
-                            <stop offset="100%" stopColor="#d78d64" />
-                          </linearGradient>
-                          <linearGradient id="handShade" x1="65" y1="55" x2="140" y2="120" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stopColor="#e39f77" />
-                            <stop offset="100%" stopColor="#c47851" />
-                          </linearGradient>
-                          <linearGradient id="sleeveGold" x1="130" y1="75" x2="180" y2="135" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stopColor="#f3ca4d" />
-                            <stop offset="100%" stopColor="#c89a22" />
-                          </linearGradient>
-                        </defs>
-
-                        {/* Yellow knit sleeve cuff matching the video character */}
-                        <path
-                          d="M126 74 L176 96 L166 138 L112 114 Z"
-                          fill="url(#sleeveGold)"
-                        />
-                        <path
-                          d="M126 74 C120 86, 114 100, 112 114"
-                          stroke="#a77e16"
-                          strokeWidth="3"
-                          strokeLinecap="round"
-                        />
-
-                        {/* Palm & wrist */}
-                        <path
-                          d="M52 44 C72 40, 102 48, 128 74 L114 112 C90 116, 66 106, 54 88 C46 76, 46 58, 52 44 Z"
-                          fill="url(#handSkin)"
-                        />
-
-                        {/* Curled middle, ring & pinky fingers */}
-                        <ellipse cx="76" cy="70" rx="14" ry="9" transform="rotate(18 76 70)" fill="url(#handShade)" />
-                        <ellipse cx="73" cy="84" rx="13" ry="8.5" transform="rotate(18 73 84)" fill="url(#handShade)" />
-                        <ellipse cx="74" cy="97" rx="11" ry="7.5" transform="rotate(18 74 97)" fill="url(#handShade)" />
-
-                        {/* Thumb tucked underneath */}
-                        <path
-                          d="M66 96 C78 108, 94 114, 108 108 C114 105, 115 96, 106 91 C94 85, 78 86, 66 96 Z"
-                          fill="url(#handSkin)"
-                        />
-
-                        {/* Extended index finger pointing directly to (14, 14) */}
-                        <path
-                          d="M10 14 C14 7, 25 8, 38 15 L82 40 C88 44, 88 53, 81 58 C75 62, 66 60, 58 55 L16 27 C9 23, 7 18, 10 14 Z"
-                          fill="url(#handSkin)"
-                        />
-                        {/* Fingernail highlight */}
-                        <ellipse
-                          cx="17"
-                          cy="16"
-                          rx="5"
-                          ry="3.2"
-                          transform="rotate(28 17 16)"
-                          fill="#fde8d7"
-                          opacity="0.9"
-                        />
-                      </svg>
-                    </motion.div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
 
         {/* Interactive Elevator Control Panel (Always accessible on Ground Floor) */}
         {stage === 'panel' && (
