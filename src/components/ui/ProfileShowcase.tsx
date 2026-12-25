@@ -625,10 +625,6 @@ export const ProfileShowcase: React.FC<ProfileShowcaseProps> = ({
                 <span className="font-doodle-label text-2xl sm:text-3xl font-extrabold text-white drop-shadow-[0_2px_6px_rgba(2,6,23,0.7)] -rotate-1 mt-1 tracking-wide">
                   Creative Technologist & 3D Engineer
                 </span>
-                <span className="text-xs font-mono font-bold uppercase tracking-widest text-sky-100 bg-sky-950/60 px-3 py-1 rounded-full border border-cyan-400/40 mt-2 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-                  <span>Stationed atop the Globe 🪐</span>
-                </span>
               </div>
 
               {/* Character Illustration / Polaroid Frame */}
