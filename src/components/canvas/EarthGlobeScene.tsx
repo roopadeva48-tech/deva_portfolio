@@ -709,8 +709,6 @@ export const EarthGlobeScene: React.FC<EarthGlobeSceneProps> = ({
     globeRoot.add(smokeTrail);
     smokeTrailRef.current = smokeTrail;
 
-    interactiveObjectsRef.current.push({ object: smokeTrail, landmarkId: 'rocket' });
-
     // --- 10. HOT AIR BALLOONS (IDENTICAL TO REFERENCE IMAGE) ---
     const balloonsGroup = new THREE.Group();
     globeRoot.add(balloonsGroup);
